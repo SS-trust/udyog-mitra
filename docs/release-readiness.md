@@ -14,7 +14,7 @@ Audited main commit: 63d57d672c7f362aa72d6ac4f03f3df8b36536d3
 
 ## Repository and CI evidence
 
-The audited main commit `63d57d672c7f362aa72d6ac4f03f3df8b36536d3` includes the D1-backed health endpoint and post-deploy staging smoke check. Post-merge GitHub Actions run `47562822752` passed 116/117 tests plus JavaScript syntax, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret checks. This is source/CI evidence only. There is no evidence that this exact commit was deployed to staging, that all migrations were applied to live staging D1, or that browser UAT passed.
+The audited main commit `63d57d672c7f362aa72d6ac4f03f3df8b36536d3` includes the D1-backed health endpoint and post-deploy staging smoke check. Post-merge GitHub Actions run `47562822752` passed 117/117 tests plus JavaScript syntax, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret checks. This is source/CI evidence only. There is no evidence that this exact commit was deployed to staging, that all migrations were applied to live staging D1, or that browser UAT passed.
 
 ## Implemented in source; staging verification pending
 
@@ -58,7 +58,7 @@ All resume download endpoints are explicitly disabled. Candidate discovery is pr
 
 ## Deployment health gate (6 December 2026)
 
-The staging Worker now exposes a minimal D1-backed `/api/health` endpoint. The manual staging workflow polls it after deployment and fails if the endpoint does not return `{status: ok}` within 60 seconds. This verifies only Worker reachability and D1 query availability; it does not replace browser UAT, R2/scanner checks or security testing. Post-merge CI passed 116/117 tests for this change. See [deployment health verification](deployment-health-check.md).
+The staging Worker now exposes a minimal D1-backed `/api/health` endpoint. The manual staging workflow polls it after deployment and fails if the endpoint does not return `{status: ok}` within 60 seconds. This verifies only Worker reachability and D1 query availability; it does not replace browser UAT, R2/scanner checks or security testing. Post-merge CI passed 117/117 tests for this change. See [deployment health verification](deployment-health-check.md).
 
 ## Deployment policy
 
