@@ -21,7 +21,7 @@ function fakeDb(options={}) {
        return null;
       },
       async run(){return{meta:{changes:1}}},
-      async all(){return{results:[]}}
+      async all(){return{results:options.opportunities||[]}}
      };
     }
    };
@@ -52,4 +52,16 @@ test('candidate consent withdrawal cannot be performed by a different member',as
  const response=await resumeApi(new Request(url,{method:'POST'}),env,{id:'other-member'},url);
  assert.equal(response.status,403);
  assert.equal(db.statements.length,0);
+});
+
+test('candidate consent withdrawal closes active opportunities, records history and clears shared contact data',async()=>{
+ const db=fakeDb({opportunities:[{id:'opp-1',sender_id:'recruiter-1',status:'interested'}]});
+ const env={DB:db,RESUMES:{async delete(){}}};
+ const url=new URL('https://example.test/api/candidates/candidate-1/withdraw-consent');
+ const response=await resumeApi(new Request(url,{method:'POST'}),env,{id:'member-1'},url);
+ assert.equal(response.status,200);
+ assert.ok(db.statements.some(x=>x.sql.includes("status='withdrawn'")));
+ assert.ok(db.statements.some(x=>x.sql.includes('INSERT INTO opportunity_events')));
+ assert.ok(db.statements.some(x=>x.sql.includes('INSERT INTO in_app_notifications')));
+ assert.ok(db.statements.some(x=>x.sql.includes('candidate_contact_email=NULL')));
 });
