@@ -67,6 +67,7 @@ async function loadOpportunityInbox(targetSelector,showSent=false){
 }
 $('#viewOpportunityInbox').onclick=()=>loadOpportunityInbox('#opportunityInbox',false);
 $('#viewMyOpportunities').onclick=()=>loadOpportunityInbox('#myOpportunityResults',true);
+$('#viewImpact').onclick=()=>withButton('#viewImpact','Loading impact…',async()=>{const v=await api('/api/impact');renderImpact('#impactResults',v.counts,v.note)});
 function renderImpactReport(report){
  const target=$('#impactReportResults');target.replaceChildren();const summary=report.summary||{};const tiles=[['Opportunities',summary.opportunities],['Unique candidates',summary.unique_candidates],['Active referrers',summary.active_referrers],['Contacted',summary.contacted],['Interested',summary.interested],['Applications',summary.applied],['Interviews',summary.interviews],['Offers',summary.offers],['Reported hires',summary.reported_hires]];
  const grid=document.createElement('div');grid.className='impact-grid';for(const [label,value] of tiles){const card=document.createElement('article');card.className='impact-card';const n=document.createElement('strong');n.textContent=String(value||0);const l=document.createElement('span');l.textContent=label;card.append(n,l);grid.append(card)}target.append(grid);
