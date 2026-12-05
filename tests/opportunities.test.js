@@ -79,6 +79,10 @@ test('worker wires opportunity routes and applies per-IP invitation throttling',
  assert.match(worker,/opportunitiesApi/);
  assert.match(worker,/opportunity-invite/);
  assert.match(worker,/candidate-job-interest/);
+ assert.match(worker,/opportunity-response/);
+ assert.match(worker,/opportunity-report/);
+ assert.match(worker,/opportunity-block/);
+ assert.match(worker,/opportunity-status/);
 });
 
 test('member and admin UI exposes inbox, candidate interest, invitations, reports and CSV',()=>{
@@ -94,6 +98,9 @@ test('member and admin UI exposes inbox, candidate interest, invitations, report
  assert.match(app,/jobInterestCandidate/);
  assert.match(app,/share_contact:shareContact/);
  assert.match(app,/udyogmitra-impact-report\.csv/);
+ assert.match(app,/Legacy application statuses/);
+ assert.match(app,/Industry distribution \(opportunities \+ existing applications\)/);
+ assert.doesNotMatch(app,/for\(const status of \['approved','rejected'\]\)/);
 });
 
 test('impact report includes the existing application lifecycle without mislabeling hires as verified',()=>{
