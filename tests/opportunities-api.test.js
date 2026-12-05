@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {opportunitiesApi} from '../src/opportunities.js';
+
+function fakeDb({candidate,job,opportunity,blocked=null}={}){
+ const calls=[];
+ return {calls,prepare(sql){return{sql,bind(...args){
+  assert.equal((sql.match(/\?/g)||[]).length,args.length,'SQL bind count mismatch: '+sql);
+  return {async first(){
+   if(sql.includes('role_permissions'))return {allowed:1};
+   if(sql.includes('SELECT c.id,c.created_by FROM candidates'))return candidate||null;
+   if(sql.includes('SELECT 1 FROM opportunity_blocks'))return blocked;
+   if(sql.includes('SELECT id,sender_id,candidate_id,recipient_user_id,status FROM opportunity_contacts'))return opportunity||null;
+   if(sql.includes('SELECT id FROM candidates c'))return candidate?{id:candidate.id}:null;
+   if(sql.includes('SELECT id,poster_id,company,title,category,location,contact_email,application_url FROM jobs'))return job||null;
+   if(sql.includes('SELECT status FROM users'))return {status:'approved'};
+   return null;
+  },async run(){calls.push({sql,args});return {meta:{changes:1}}},async all(){return {results:[]}}};
+ }}}};
+}
+const request=(path,body,method='POST')=>new Request('https://example.test'+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const read=async response=>({status:response.status,body:await response.json()});
+
+test('recruiter invitation creates durable opportunity, event and candidate notification',async()=>{
+ const db=fakeDb({candidate:{id:'candidate-1',created_by:'candidate-owner'}});
+ const response=await opportunitiesApi(request('/api/opportunities/invite',{candidate_id:'candidate-1',company:'Example Ltd',role_title:'Accounts Executive',message:'We have a suitable opening for you.',contact_email:'hr@example.com',application_url:'https://example.com/apply'}),db,{id:'recruiter-1'},new URL('https://example.test/api/opportunities/invite'));
+ const result=await read(response);
+ assert.equal(result.status,201);
+ assert.ok(db.calls.some(x=>x.sql.includes('INSERT INTO opportunity_contacts')));
+ assert.ok(db.calls.some(x=>x.sql.includes('INSERT INTO opportunity_events')));
+ assert.ok(db.calls.some(x=>x.sql.includes('INSERT INTO in_app_notifications')));
+});
+
+test('recruiter invitation rejects candidates without active discovery consent',async()=>{
+ const db=fakeDb({candidate:null});
+ const response=await opportunitiesApi(request('/api/opportunities/invite',{candidate_id:'candidate-1',company:'Example Ltd',role_title:'Role',message:'A detailed invitation message',contact_email:'hr@example.com'}),db,{id:'recruiter-1'},new URL('https://example.test/api/opportunities/invite'));
+ const result=await read(response);
+ assert.equal(result.status,404);
+ assert.equal(db.calls.length,0);
+});
+
+test('candidate interest creates a durable record and notifies the job poster',async()=>{
+ const db=fakeDb({candidate:{id:'candidate-1',created_by:'candidate-owner',job_status:'seeking',consent_confirmed:1,consent_withdrawn_at:null},job:{id:'job-1',poster_id:'poster-1',company:'Example Ltd',title:'Technician',category:'manufacturing',location:'Bengaluru',contact_email:'',application_url:null}});
+ const response=await opportunitiesApi(request('/api/opportunities',{candidate_id:'candidate-1',job_id:'job-1',message:'Interested in this opening.'}),db,{id:'candidate-owner'},new URL('https://example.test/api/opportunities'));
+ const result=await read(response);
+ assert.equal(result.status,201);
+ assert.ok(db.calls.some(x=>x.sql.includes('INSERT INTO opportunity_contacts')));
+ assert.ok(db.calls.some(x=>x.sql.includes('candidate_interest')));
+ assert.ok(db.calls.some(x=>x.sql.includes('INSERT INTO in_app_notifications')));
+});
+
+test('candidate response requires the candidate representative and records status history',async()=>{
+ const db=fakeDb({candidate:{id:'candidate-1'},opportunity:{id:'opp-1',sender_id:'recruiter-1',candidate_id:'candidate-1',recipient_user_id:'candidate-owner',status:'sent'}});
+ const response=await opportunitiesApi(request('/api/opportunities/opp-1/respond',{status:'interested'}),db,{id:'candidate-owner'},new URL('https://example.test/api/opportunities/opp-1/respond'));
+ const result=await read(response);
+ assert.equal(result.status,200);
+ assert.ok(db.calls.some(x=>x.sql.includes("UPDATE opportunity_contacts SET status=?")));
+ assert.ok(db.calls.some(x=>x.sql.includes('INSERT INTO opportunity_events')));
+ assert.ok(db.calls.some(x=>x.sql.includes('INSERT INTO in_app_notifications')));
+});
