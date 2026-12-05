@@ -2,7 +2,7 @@
 
 Updated: 5 December 2026 (JD discovery and resume-access implementation in progress)  
 Branch: main  
-Latest verified source CI: 90 tests passed; JavaScript syntax, package/Wrangler JSON, fresh D1 migration integrity and secret scan passed. This CI run covers the source commit containing the deletion queue, quotas and scanner fail-closed gate; later documentation-only commits are separately checked. This does not prove staging deployment or browser acceptance.
+Latest verified source CI: 91 tests passed; JavaScript syntax, package/Wrangler JSON, fresh D1 migration integrity and secret scan passed. This CI run covers the source commit containing the deletion queue, quotas and scanner fail-closed gate; later documentation-only commits are separately checked. This does not prove staging deployment or browser acceptance.
 
 Percentages are engineering estimates, not code coverage, security certification or UAT pass rates. Do not inflate them to meet a target. Integration remains below implementation until deployed staging flows are exercised.
 
@@ -44,7 +44,7 @@ These are the last measured baseline estimates from the 22 November milestone, n
 
 ## JD discovery and resume-access implementation status
 
-Source changes now add POST /api/candidate-discovery/search, separate candidate resume-disclosure opt-in, versioned purpose-scoped resume terms acceptance, third-party download enforcement, per-IP search/download limits, and an administrator quarantine queue. New uploads default to pending review; approvals fail closed unless an isolated `RESUME_SCANNER` service binding returns a clean verdict with engine and signature version. A durable R2 deletion outbox, 15-minute retry trigger, exponential backoff and 8 MiB/member plus 8 GiB/platform default quotas are implemented in source. The scanner service itself is not yet provisioned, and staging deployment/UAT have not been verified. The source commit with these features passed 87 CI tests and fresh-migration checks. Staging deployment/UAT have not been verified.
+Source changes now add POST /api/candidate-discovery/search, separate candidate resume-disclosure opt-in, versioned purpose-scoped resume terms acceptance, third-party download enforcement, per-IP search/download limits, and an administrator quarantine queue. New uploads default to pending review; approvals fail closed unless an isolated `RESUME_SCANNER` service binding returns a clean verdict with engine and signature version. A durable R2 deletion outbox, 15-minute retry trigger, exponential backoff, 8 MiB/member plus 8 GiB/platform default quotas and administrator storage-health view are implemented in source. The scanner service itself is not yet provisioned, and staging deployment/UAT have not been verified. The source commit with these features passed 87 CI tests and fresh-migration checks. Staging deployment/UAT have not been verified.
 
 ## Remaining policy and security decisions
 
