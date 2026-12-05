@@ -54,7 +54,7 @@ if(p==='/api/candidate-discovery/search'&&m==='POST'){
  const min=d.experience_min==null||d.experience_min===''?null:Number(d.experience_min),max=d.experience_max==null||d.experience_max===''?null:Number(d.experience_max);
  if((min!==null&&(!Number.isFinite(min)||min<0||min>60))||(max!==null&&(!Number.isFinite(max)||max<0||max>60))||(min!==null&&max!==null&&min>max))return out('Enter a valid experience range');
  const candidates=await rows(db.prepare("SELECT id,qualification,skills,experience_years,preferred_location,desired_roles FROM candidates WHERE consent_confirmed=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking' ORDER BY created_at DESC LIMIT 500"));
- const matches=candidates.map(c=>({...c,match:jdCandidateScore(c,terms,location,min,max)})).filter(c=>c.match.score>0).sort((a,b)=>b.match.score-a.match.score).slice(0,50);
+ const matches=candidates.map(c=>({...c,match:jdCandidateScore(c,terms,location,min,max)})).filter(c=>c.match.matched_terms.length>0||(location&&c.match.location_match)||((min!==null||max!==null)&&c.match.experience_match)).sort((a,b)=>b.match.score-a.match.score).slice(0,50);
  await audit(db,user.id,'candidate.discovery.searched',null,'JD candidate search; results '+matches.length);
  return response({matches,scanned:candidates.length,method:'Indicative keyword and structured-profile matching. Resume contents are not parsed; this is not an eligibility decision.',note:'Only opted-in, active candidates are included. Candidate names, contact details and resume links are withheld.'});
 }
