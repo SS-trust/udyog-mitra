@@ -17,7 +17,7 @@ Percentages are engineering estimates, not code coverage, security certification
 | Candidate discovery / JD search | 72% | 70% | 0% | Source/UI added for typed/pasted JD, .txt/.md upload and structured search; PDF/DOCX JD extraction and deployed browser integration still pending |
 | Matching | 90% | 82% | 65% | Structured-field matching only; resume text extraction not implemented |
 | Applications and referrals | 93% | 88% | 78% | Multi-role browser journey, notification handling |
-| Resume storage and access | 84% | 82% | 55% | Versioned terms gate and manual quarantine review added; actual malware scanner, hard quota, deletion retry and UAT remain |
+| Resume storage and access | 84% | 82% | 55% | Versioned terms gate and manual quarantine review added; scanner service binding and deployment, hard quota, deletion retry and UAT remain |
 | Career support and mentoring | 90% | 85% | 70% | Volunteer journey, notifications, retry refinement |
 | Service impact reporting | 70% | 78% | 55% | Filters, drill-down, verified vs member-reported outcomes |
 | Security and audit | 88% | 84% | 65% | Quarantine/manual review and access audit added; actual malware scanner, MFA, browser CSRF/CSP checks and penetration test remain |
@@ -54,7 +54,7 @@ See [Candidate discovery and responsible resume access](candidate-discovery-and-
 
 1. Complete CI and staging/UAT for JD-to-candidate search, separate consent filtering, explainable ranking and abuse limits.
 2. Complete staging tests for server-enforced terms acceptance, candidate-specific consent, download audit and denial cases.
-3. Add an approved malware scanner, hard storage quota and durable R2 deletion retries; current quarantine/manual review is only an interim gate.
+3. A scanner service contract is now required before approval; deploy/configure the isolated scanner Worker binding. Per-member and platform storage quotas plus durable R2 deletion retry queue/scheduled processing are in source. Verify retries, quota boundaries and scanner failures in staging.
 4. Approve contribution percentage/calculation, privacy notice, retention/deletion, grievance and breach processes with Trust management and qualified counsel.
 5. Decide and implement admin MFA and verified account recovery.
 6. Deploy current main and all migrations to staging; run browser/device UAT for all roles.
