@@ -41,7 +41,8 @@ test('JD search, terms acceptance and resume downloads have rate limits',()=>{
 });
 
 test('UI exposes JD search and requires explicit terms acceptance before requesting download',()=>{
- assert.match(html,/id="candidateDiscoveryForm"/);\n assert.match(html,/id="jdUpload" type="file"/);
+ assert.match(html,/id="candidateDiscoveryForm"/);
+ assert.match(html,/id="jdUpload" type="file"/);
  assert.match(html,/id="resumeTermsDialog"/);
  assert.match(html,/id="resumeTermsAccepted" type="checkbox" required/);
  assert.match(app,/api\/candidate-discovery\/search/);
