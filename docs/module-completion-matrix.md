@@ -14,7 +14,7 @@ Percentages are engineering estimates, not code coverage, security certification
 | Job posting, editing and closure | 94% | 90% | 80% | Browser ownership tests, edge cases |
 | Job search and filters | 95% | 86% | 78% | Quota UX, concurrency tests |
 | Candidate profiles and privacy | 92% | 90% | 75% | Purpose-specific consent, retention/deletion UAT |
-| Candidate discovery / JD search | 72% | 70% | 0% | Source/UI added for JD and structured search; CI and deployed browser integration still pending |
+| Candidate discovery / JD search | 72% | 70% | 0% | Source/UI added for typed/pasted JD, .txt/.md upload and structured search; PDF/DOCX JD extraction and deployed browser integration still pending |
 | Matching | 90% | 82% | 65% | Structured-field matching only; resume text extraction not implemented |
 | Applications and referrals | 93% | 88% | 78% | Multi-role browser journey, notification handling |
 | Resume storage and access | 84% | 82% | 55% | Versioned terms gate and manual quarantine review added; actual malware scanner, hard quota, deletion retry and UAT remain |
