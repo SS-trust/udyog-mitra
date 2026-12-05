@@ -25,8 +25,8 @@ Use synthetic members, companies, jobs, resumes and candidates. Never use actual
 | UAT-012 | Poster advances application | Allowed next status recorded |
 | UAT-013 | Candidate representative withdraws | Application moves to withdrawn |
 | UAT-014 | Upload PDF/DOCX resume | Private upload succeeds within 2 MB |
-| UAT-015 | Download resume as owner | File downloaded with no-store headers |
-| UAT-016 | Download as relevant job poster | Access only for candidate applied to poster's job |
+| UAT-015 | Candidate/member/admin requests resume download in Phase 1 | 403 Phase 1 disabled response; no R2 object is served |
+| UAT-016 | Admin opens quarantined resume review | No download or approval control; rejection only until scanner is deployed |
 | UAT-017 | Candidate opts into anonymized discovery | Only anonymized profile fields are listed |
 | UAT-018 | Candidate pauses/hides | Removed from discovery and future applications blocked |
 | UAT-019 | Volunteer mentor accepts request | Only active mentor can accept an open request |
@@ -35,6 +35,17 @@ Use synthetic members, companies, jobs, resumes and candidates. Never use actual
 | UAT-022 | Suspend member | Member sessions revoked |
 | UAT-023 | Search quota | 50 keyword searches allowed; 51st returns 429; next UTC day resets |
 | UAT-024 | Mobile viewport | No horizontal overflow; forms/buttons remain usable |
+| UAT-025 | Recruiter invites opted-in candidate | Durable invitation and in-app candidate notification; recruiter email and optional link visible to candidate |
+| UAT-026 | Candidate declines invitation | Decline recorded; recruiter receives in-app notification |
+| UAT-027 | Candidate shows interest in job | Poster receives in-app notification; candidate details remain private by default |
+| UAT-028 | Candidate opts to share contact | Only selected candidate email/mobile are visible to poster |
+| UAT-029 | Candidate reports/blocks recruiter | Report enters admin queue; block prevents future invitations |
+| UAT-030 | Candidate withdraws consent | Active opportunities close; stored candidate contact details clear; status history remains |
+| UAT-031 | Recruiter/poster updates opportunity status | Allowed transition recorded with actor and immutable event |
+| UAT-032 | Admin generates monthly/quarterly/yearly impact report | Date/source/status/job/industry/location filters and CSV export work |
+| UAT-033 | Legacy application rows in impact report | Existing application statuses included and explicitly labelled unverified when hired |
+| UAT-034 | Candidate search without resume or scanner | Opted-in anonymized profile still appears; no resume URL or PII |
+| UAT-035 | Health endpoint | `/api/health` returns only status; 503 when D1 unavailable |
 
 ## Negative and security tests
 | ID | Attack / invalid input | Expected result |
@@ -71,7 +82,10 @@ Record build SHA, test environment, tester, date, test ID, actual result, eviden
 
 ## Known gaps requiring explicit staging verification
 - Full browser automation and real responsive-device testing are not yet configured in CI.
-- Resume MIME/signature checks are not equivalent to antivirus or content-disarm scanning. Do not expose uploaded files to broad users until scanning/approval policy is implemented.
+- Resume MIME/signature checks are not equivalent to antivirus or content-disarm scanning. All resume downloads remain blocked until ClamAV is provisioned and tested.
 - PBKDF2 210,000-iteration CPU cost must be measured on the selected Cloudflare Worker plan.
 - No formal password-reset, MFA, email notification or activation-email delivery provider is configured.
 - Consent withdrawal, candidate data deletion, resume retention and privacy notice need an approved policy.
+
+
+Opportunity reports currently aggregate new opportunity events and legacy application current statuses. Legacy applications do not have immutable status-event history or a stored outcome verification source. The impact dashboard does not count all platform logins. Run browser UAT and reconcile expected seeded totals before relying on operational reports.
