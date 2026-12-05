@@ -78,6 +78,30 @@ $('#viewGuidance').onclick=()=>withButton('#viewGuidance','Loading guidance…',
 document.querySelectorAll('.tab-button').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.tab;document.querySelectorAll('.tab-button').forEach(x=>x.classList.toggle('active',x===button));document.querySelectorAll('[data-panel]').forEach(panel=>{panel.hidden=panel.id!==target;panel.classList.toggle('active',panel.id===target)})}));
 
 
+$('#resumeReviewBtn').onclick=async()=>{
+ const target=$('#resumeReviewList');target.textContent='Loading quarantined resumes…';
+ try{
+  const result=await api('/api/admin/resume-review');target.replaceChildren();
+  if(!result.resumes.length){target.textContent='No resumes are awaiting review.';return}
+  for(const item of result.resumes){
+   const card=document.createElement('article');card.className='job-card';
+   const title=document.createElement('strong');title.textContent=item.candidate_name+' · '+item.media_type+' · '+Math.ceil(item.byte_size/1024)+' KB';card.append(title);
+   const info=document.createElement('p');info.textContent='Uploaded by '+item.uploaded_by+' on '+new Date(item.uploaded_at).toLocaleString()+' · Pending security review';card.append(info);
+   const inspect=document.createElement('a');inspect.href='/api/admin/resumes/'+encodeURIComponent(item.candidate_id)+'/review-download';inspect.textContent='Download isolated review copy';inspect.className='resume-link';card.append(inspect);
+   const note=document.createElement('textarea');note.maxLength=500;note.placeholder='Review note: identify the scanner/result or rejection reason';note.setAttribute('aria-label','Resume review note');card.append(note);
+   for(const status of ['approved','rejected']){
+    const action=document.createElement('button');action.type='button';action.className='button button-outline';action.textContent=status==='approved'?'Approve after clean scan':'Reject and block';action.onclick=async()=>{
+     if(note.value.trim().length<8){showError('Enter a review note of at least 8 characters.');return}
+     if(status==='approved'&&!confirm('Confirm that this file was checked using the Trust-approved malware scanning process and is safe to share?'))return;
+     action.disabled=true;
+     try{await api('/api/admin/resumes/'+encodeURIComponent(item.candidate_id)+'/review',{status,note:note.value.trim()});notice.textContent=status==='approved'?'Resume approved for third-party download.':'Resume rejected and blocked.';notice.dataset.kind='success';$('#resumeReviewBtn').click()}
+     catch(error){showError(error.message);action.disabled=false}
+    };card.append(action)
+   }
+   target.append(card)
+  }
+ }catch(error){showError(error.message);target.textContent='Unable to load the review queue.'}
+};
 let pendingResumeCandidate=null,resumeTermsVersion=null;
 $('#candidateDiscoveryForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('#searchCandidatesByJD'),target=$('#jdCandidateResults');
