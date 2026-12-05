@@ -29,7 +29,7 @@ npm install
 npx wrangler d1 create udyog-mitra-db
 npx wrangler r2 bucket create udyog-mitra-resumes
 ```
-The staging D1 binding is configured in `wrangler.jsonc` with the UdyogMitra database ID. Do not paste Cloudflare API tokens into GitHub or chat. Verify the R2 bucket remains private with public access disabled.
+The staging D1 binding is configured in `wrangler.jsonc` with the UdyogMitra database ID `d83a50cf-1048-4608-9567-97cba13bbd71`. Do not paste Cloudflare API tokens into GitHub or chat. Verify the R2 bucket remains private with public access disabled.
 
 ## Local validation
 ```powershell
@@ -43,11 +43,12 @@ Use synthetic members, jobs and candidate profiles only. Do not import real cand
 ## Staging deployment sequence
 1. Confirm latest GitHub Actions checks are green.
 2. Back up staging D1 and record current migration list.
-3. Run GitHub Actions → **Deploy UdyogMitra staging**. The workflow applies all pending D1 migrations and deploys Worker `udyog-mitra-staging`.
-4. Confirm migration `0008_rate_limits_and_consent.sql` is applied before testing consent and rate-limit changes.
+3. Run GitHub Actions → **Deploy UdyogMitra staging** from the `main` branch. The workflow runs tests, applies all pending D1 migrations (including `0014_opportunity_contact_reporting.sql`), deploys Worker `udyog-mitra-staging`, then polls `/api/health` for up to 60 seconds.
+4. Confirm the workflow's post-deploy health step passes. The endpoint verifies Worker reachability and D1 query availability only.
 5. Open `https://udyog-mitra-staging.samskruthisamvardhanatrust.workers.dev/` and run the full UAT checklist in [uat-and-negative-tests.md](uat-and-negative-tests.md).
-6. Test resume upload/download with synthetic documents, authorization boundaries and session revocation.
-7. Review logs, errors, resource consumption and Cloudflare limits for at least one complete UAT cycle.
+6. Test recruiter invitation, candidate interest, optional contact sharing, candidate report/block, progress updates, impact filters/CSV, role boundaries and session revocation using synthetic data.
+7. Confirm resume downloads return the Phase 1 disabled response for all roles. Do not attempt to bypass the block or manually approve quarantined files.
+8. Review logs, errors, resource consumption and Cloudflare limits for at least one complete UAT cycle.
 
 ## First administrator
 Follow the controlled first-admin procedure in README. Set `FIRST_ADMIN_SETUP_KEY` as a Worker secret, call the setup endpoint only over HTTPS from a trusted environment, then immediately delete the secret. Verify the first admin can sign in and create an approver. Never store the setup key in source control or build logs.
@@ -62,4 +63,4 @@ Use `scripts/migrate-d1.ps1`. It defaults to local. Remote mode requires an expl
 - Record incident time, release SHA, migration number, impact and recovery steps.
 
 ## Production go/no-go
-Production requires signed-off UAT, security review, resume malware scanning or a documented safe alternative, retention/consent policy, backup/restore drill, rate-limit review, PBKDF2 CPU benchmark, monitoring and explicit business approval. The staging Worker has previously been deployed and the first superadmin successfully bootstrapped. The latest changes in main still require a fresh staging deployment and full UAT. Production deployment has not been approved.
+Production requires signed-off UAT, security review, resume malware scanning or a documented safe alternative, retention/consent policy, backup/restore drill, rate-limit review, PBKDF2 CPU benchmark, monitoring and explicit business approval. The staging Worker and first superadmin were previously provisioned. The latest main commit still requires a fresh manual staging deployment and full UAT. The new health smoke step must pass before browser testing. Production deployment has not been approved. Production deployment has not been approved.
