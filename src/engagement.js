@@ -4,7 +4,61 @@ const out=(m,s=400)=>response({error:m},s);
 const str=(v,max=200)=>String(v??'').trim().slice(0,max);
 const rows=async q=>(await q.all()).results||[];
 const audit=async(db,user,action,target,details='')=>db.prepare('INSERT INTO admin_audit_log(id,actor_id,action,target_id,details) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),user,action,target,details).run();
+const RESUME_TERMS_VERSION='resume-access-v1-2026-12-05';
+const RESUME_TERMS=`UdyogMitra Responsible Candidate Information and Resume Access Terms
+
+1. Authorized purpose: I will use this candidate information only to assess the candidate for a genuine employment, internship, apprenticeship or disclosed work opportunity, or to make a specific consented referral for that opportunity.
+2. Candidate consent: I will not contact, shortlist, interview, refer or otherwise process the candidate unless the candidate has authorized the relevant disclosure and contact for this opportunity. Network discovery consent alone does not authorize every employer to contact the candidate.
+3. Confidentiality: I will keep the resume confidential, share it only with personnel directly involved in this opportunity where necessary, and protect it with reasonable security.
+4. No onward distribution: I will not publish, sell, upload to public databases, forward to unrelated employers, add to marketing lists or disclose to third parties without the candidate's specific prior permission and a lawful basis.
+5. No misuse or discrimination: I will not use the information for advertising, unrelated profiling, harassment, unrelated identity checks, credit/insurance decisions or unlawful discrimination.
+6. Trust contribution: If I use a candidate referral, introduction or information obtained through UdyogMitra for a commercial placement, recruitment assignment or other profit-making engagement, I will disclose this to the Trust and share the contribution formally approved by the Trust. The exact percentage/formula, due date and payment method must be published by the Trust before this clause is financially enforced; no percentage is implied by this version.
+7. No guarantee: UdyogMitra and the Trust do not guarantee candidate accuracy, availability, suitability, employment, payment or commercial outcome. I remain responsible for verifying job details and complying with applicable laws.
+8. Data minimization: I will download only when necessary, store securely, delete local copies when the opportunity closes or the candidate withdraws/requests deletion, subject only to a legal retention obligation, and confirm deletion if requested.
+9. Incident reporting: I will promptly notify the Trust of loss, unauthorized access, accidental disclosure or suspected misuse and cooperate with containment and deletion.
+10. No employment relationship: The Trust is not the employer, recruitment agent or guarantor of placement unless separately agreed in writing.
+11. Audit and enforcement: Acceptance and downloads are logged for security and accountability. Access may be suspended for breach; the Trust may investigate complaints and pursue lawful remedies.
+12. Authority: I am authorized to access the platform and, when acting for a company, to bind myself and ensure relevant personnel comply.`;
+const wordTokens=value=>[...new Set((String(value||'').toLowerCase().match(/[\\p{L}\\p{M}\\p{N}+#.]+/gu)||[]).filter(x=>x.length>1))];
+function jdCandidateScore(candidate,terms,location,experienceMin,experienceMax){
+ const fields=wordTokens([candidate.skills,candidate.desired_roles,candidate.qualification].join(' '));
+ const matched=terms.filter(t=>fields.includes(t));
+ const score=terms.length?Math.round(85*matched.length/terms.length):0;
+ const loc=String(candidate.preferred_location||'').toLowerCase();
+ const locationMatch=!!(location&&loc&&(loc.includes(location.toLowerCase())||location.toLowerCase().includes(loc)));
+ const exp=Number(candidate.experience_years||0);
+ const expMatch=(experienceMin==null||exp>=experienceMin)&&(experienceMax==null||exp<=experienceMax);
+ return {score:Math.min(100,score+(locationMatch?10:0)+(expMatch?5:0)),matched_terms:matched,location_match:locationMatch,experience_match:expMatch};
+}
+
 export async function engagementApi(req,db,user,url){const p=url.pathname,m=req.method;
+if(p==='/api/resume-access/terms'&&m==='GET')return response({version:RESUME_TERMS_VERSION,text:RESUME_TERMS});
+if(p==='/api/resume-access/accept'&&m==='POST'){
+ if(!await allowed(db,user.id,'applications','view'))return out('Forbidden',403);
+ const d=await req.json().catch(()=>null),candidateId=str(d?.candidate_id,80),purpose=str(d?.purpose,250);
+ if(d?.accepted!==true||!candidateId||purpose.length<10)return out('Explicit acceptance and a specific opportunity purpose are required');
+ const candidate=await db.prepare("SELECT id FROM candidates WHERE id=? AND consent_confirmed=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking'").bind(candidateId).first();
+ if(!candidate)return out('Candidate is not available for resume disclosure',404);
+ const resume=await db.prepare('SELECT candidate_id FROM candidate_resumes WHERE candidate_id=?').bind(candidateId).first();
+ if(!resume)return out('Resume not uploaded',404);
+ await db.prepare('INSERT OR IGNORE INTO resume_access_acceptances(id,requester_id,candidate_id,purpose,terms_version,terms_snapshot) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),user.id,candidateId,purpose,RESUME_TERMS_VERSION,RESUME_TERMS).run();
+ await audit(db,user.id,'resume.terms.accepted',candidateId,'Terms '+RESUME_TERMS_VERSION+'; purpose '+purpose.slice(0,160));
+ return response({ok:true,version:RESUME_TERMS_VERSION});
+}
+if(p==='/api/candidate-discovery/search'&&m==='POST'){
+ if(!await allowed(db,user.id,'applications','view'))return out('Forbidden',403);
+ const d=await req.json().catch(()=>null);if(!d)return out('Invalid search request');
+ const jd=str(d.jd_text,6000),role=str(d.role,120),skills=str(d.skills,500),qualification=str(d.qualification,200),location=str(d.location,120);
+ const terms=wordTokens([jd,role,skills,qualification].join(' '));
+ if(!terms.length)return out('Enter a job description or at least one role, skill or qualification');
+ const min=d.experience_min==null||d.experience_min===''?null:Number(d.experience_min),max=d.experience_max==null||d.experience_max===''?null:Number(d.experience_max);
+ if((min!==null&&(!Number.isFinite(min)||min<0||min>60))||(max!==null&&(!Number.isFinite(max)||max<0||max>60))||(min!==null&&max!==null&&min>max))return out('Enter a valid experience range');
+ const candidates=await rows(db.prepare("SELECT id,qualification,skills,experience_years,preferred_location,desired_roles FROM candidates WHERE consent_confirmed=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking' ORDER BY created_at DESC LIMIT 500"));
+ const matches=candidates.map(c=>({...c,match:jdCandidateScore(c,terms,location,min,max)})).filter(c=>c.match.score>0).sort((a,b)=>b.match.score-a.match.score).slice(0,50);
+ await audit(db,user.id,'candidate.discovery.searched',null,'JD candidate search; results '+matches.length);
+ return response({matches,scanned:candidates.length,method:'Indicative keyword and structured-profile matching. Resume contents are not parsed; this is not an eligibility decision.',note:'Only opted-in, active candidates are included. Candidate names, contact details and resume links are withheld.'});
+}
+
 const matches=p.match(/^\/api\/candidates\/([^/]+)\/matches$/);if(matches&&m==='GET'){if(!await allowed(db,user.id,'applications','view'))return out('Forbidden',403);const c=await db.prepare('SELECT * FROM candidates WHERE id=? AND created_by=?').bind(matches[1],user.id).first();if(!c)return out('Candidate not found',404);const jobs=await rows(db.prepare("SELECT id,title,company,location,skills,description,min_experience,max_experience,apply_by,created_at,category FROM jobs WHERE posting_status='open' AND (apply_by IS NULL OR apply_by>=date('now')) ORDER BY created_at DESC LIMIT 500"));return response({matches:rankedJobs(jobs,c),method:'Transparent keyword/location/experience matching, not a guarantee of eligibility'})}
 const privacy=p.match(/^\/api\/candidates\/([^/]+)\/privacy$/);if(privacy&&m==='POST'){if(!await allowed(db,user.id,'applications','modify'))return out('Forbidden',403);const d=await req.json().catch(()=>null),id=privacy[1];if(!['private','network'].includes(d?.visibility)||!['seeking','paused','employed'].includes(d?.job_status))return out('Invalid candidate settings');const changed=await db.prepare('UPDATE candidates SET visibility=?,job_status=?,desired_roles=? WHERE id=? AND created_by=?').bind(d.visibility,d.job_status,str(d.desired_roles,300),id,user.id).run();if(changed.meta.changes)await audit(db,user.id,'candidate.privacy.updated',id,'Visibility '+d.visibility+'; status '+d.job_status);return changed.meta.changes?response({ok:true}):out('Candidate not found',404)}
 if(p==='/api/requirements'&&m==='GET'){if(!await allowed(db,user.id,'applications','view'))return out('Forbidden',403);const all=await rows(db.prepare("SELECT c.id,c.qualification,c.skills,c.experience_years,c.preferred_location,c.desired_roles,c.created_at FROM candidates c WHERE c.visibility='network' AND c.job_status='seeking' ORDER BY c.created_at DESC LIMIT 100"));return response({requirements:all,note:'Only opt-in anonymized profiles are visible. Ask their representing member to apply; do not identify candidates.'})}
