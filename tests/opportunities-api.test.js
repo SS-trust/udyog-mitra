@@ -98,3 +98,14 @@ test('impact report executes every opportunity and legacy application query with
  assert.ok(calls.some(sql=>sql.includes('FROM applications a JOIN jobs j')));
  assert.ok(calls.some(sql=>sql.includes('opportunity_events')));
 });
+
+test('inbox view marks only the displayed unviewed opportunity messages',async()=>{
+ const calls=[];
+ const db={prepare(sql){const stmt={async first(){return {allowed:1}},async all(){if(sql.includes('o.recipient_user_id'))return{results:[{id:'inbox-1',viewed_at:null},{id:'inbox-2',viewed_at:'2026-12-01'}]};return{results:[]}},async run(){calls.push(sql);return{meta:{changes:1}}}};return{...stmt,bind(...args){assert.equal(sql.split('?').length-1,args.length,'SQL bind count mismatch: '+sql);return stmt}}}};
+ const url=new URL('https://example.test/api/opportunities');
+ const response=await opportunitiesApi(new Request(url),db,{id:'candidate-owner'},url);
+ const result=await read(response);
+ assert.equal(result.status,200);
+ assert.equal(result.body.inbox.length,2);
+ assert.equal(calls.filter(sql=>sql.includes('UPDATE opportunity_contacts SET viewed_at')).length,1);
+});
