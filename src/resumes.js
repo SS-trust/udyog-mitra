@@ -5,7 +5,7 @@ const withdrawal=url.pathname.match(/^\/api\/candidates\/([^/]+)\/withdraw-conse
 if(withdrawal&&req.method==='POST'){
  const candidateId=withdrawal[1];
  if(!await allowed(db,user.id,'applications','modify'))return fail('Forbidden',403);
- const candidate=await db.prepare('SELECT id,created_by,consent_confirmed,consent_withdrawn_at FROM candidates WHERE id=?').bind(candidateId).first();
+ const candidate=await db.prepare('SELECT id,created_by FROM candidates WHERE id=?').bind(candidateId).first();
  if(!candidate)return fail('Candidate not found',404);
  if(candidate.created_by!==user.id)return fail('Forbidden',403);
  const resume=await db.prepare('SELECT r2_key FROM candidate_resumes WHERE candidate_id=?').bind(candidateId).first();
