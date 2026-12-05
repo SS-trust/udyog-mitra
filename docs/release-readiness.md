@@ -1,7 +1,7 @@
 # UdyogMitra — release and UAT readiness
 
 Updated: 6 December 2026
-Audited main commit: c814cee7ee20ef71ad4763b95a94b3ec96023a3b
+Audited main commit: 63d57d672c7f362aa72d6ac4f03f3df8b36536d3
 
 ## Current scope
 
@@ -14,7 +14,7 @@ Audited main commit: c814cee7ee20ef71ad4763b95a94b3ec96023a3b
 
 ## Repository and CI evidence
 
-The audited main commit `c814cee7ee20ef71ad4763b95a94b3ec96023a3b` includes the D1-backed health endpoint and post-deploy staging smoke check. Post-merge GitHub Actions run `47562164443` passed 116/116 tests plus JavaScript syntax, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret checks. This is source/CI evidence only. There is no evidence that this exact commit was deployed to staging, that all migrations were applied to live staging D1, or that browser UAT passed.
+The audited main commit `63d57d672c7f362aa72d6ac4f03f3df8b36536d3` includes the D1-backed health endpoint and post-deploy staging smoke check. Post-merge GitHub Actions run `47562822752` passed 116/117 tests plus JavaScript syntax, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret checks. This is source/CI evidence only. There is no evidence that this exact commit was deployed to staging, that all migrations were applied to live staging D1, or that browser UAT passed.
 
 ## Implemented in source; staging verification pending
 
@@ -24,7 +24,7 @@ The audited main commit `c814cee7ee20ef71ad4763b95a94b3ec96023a3b` includes the 
 - Recruiter-to-candidate invitations with recruiter email and optional application URL; candidate response and poster notifications.
 - Candidate job interest with optional explicit sharing of candidate email/mobile.
 - Block/report and admin moderation endpoints.
-- Append-only opportunity status events and filtered impact reporting, including approved members, opportunity/application-active members, contributor/requester summaries, combined industry percentages, monthly trends, invitation funnel/conversion rates, average response/hire timing, legacy application status summaries, outcome-source breakdown and CSV export.
+- Append-only opportunity status events and filtered impact reporting, including approved members, opportunity/application-active members, contributor/requester summaries, combined industry percentages, monthly trends, invitation funnel/conversion rates, average response/hire timing, legacy application status, industry, location, contributor and monthly summaries, outcome-source breakdown and CSV export.
 - Security headers, same-origin mutation checks, hashed rate limits, request-size limits and hashed identifier/IP login throttling.
 - Resume quarantine, server-side terms acceptance, per-member/platform quotas and durable deletion retries.
 
@@ -58,7 +58,7 @@ All resume download endpoints are explicitly disabled. Candidate discovery is pr
 
 ## Deployment health gate (6 December 2026)
 
-The staging Worker now exposes a minimal D1-backed `/api/health` endpoint. The manual staging workflow polls it after deployment and fails if the endpoint does not return `{status: ok}` within 60 seconds. This verifies only Worker reachability and D1 query availability; it does not replace browser UAT, R2/scanner checks or security testing. Post-merge CI passed 116/116 tests for this change. See [deployment health verification](deployment-health-check.md).
+The staging Worker now exposes a minimal D1-backed `/api/health` endpoint. The manual staging workflow polls it after deployment and fails if the endpoint does not return `{status: ok}` within 60 seconds. This verifies only Worker reachability and D1 query availability; it does not replace browser UAT, R2/scanner checks or security testing. Post-merge CI passed 116/117 tests for this change. See [deployment health verification](deployment-health-check.md).
 
 ## Deployment policy
 
