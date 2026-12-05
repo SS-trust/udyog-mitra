@@ -34,6 +34,20 @@ function jdCandidateScore(candidate,terms,location,experienceMin,experienceMax){
 }
 
 export async function engagementApi(req,db,user,url){const p=url.pathname,m=req.method;
+if(p==='/api/admin/resume-review'&&m==='GET'){
+ if(!await allowed(db,user.id,'users','view'))return out('Forbidden',403);
+ return response({resumes:await rows(db.prepare("SELECT r.candidate_id,r.media_type,r.byte_size,r.uploaded_at,r.scan_status,c.full_name candidate_name,u.full_name uploaded_by FROM candidate_resumes r JOIN candidates c ON c.id=r.candidate_id JOIN users u ON u.id=r.uploaded_by WHERE r.scan_status='pending' ORDER BY r.uploaded_at ASC LIMIT 100"))});
+}
+const resumeReview=p.match(/^\\/api\\/admin\\/resumes\\/([^/]+)\\/review$/);
+if(resumeReview&&m==='POST'){
+ if(!await allowed(db,user.id,'users','modify'))return out('Forbidden',403);
+ const d=await req.json().catch(()=>null),status=str(d?.status,20),note=str(d?.note,500);
+ if(!['approved','rejected'].includes(status)||note.length<8)return out('Choose approved/rejected and provide a review note of at least 8 characters');
+ const changed=await db.prepare("UPDATE candidate_resumes SET scan_status=?,scan_reviewed_by=?,scan_reviewed_at=CURRENT_TIMESTAMP,scan_review_note=? WHERE candidate_id=? AND scan_status='pending'").bind(status,user.id,note,resumeReview[1]).run();
+ if(!changed.meta.changes)return out('Pending resume not found or already reviewed',404);
+ await audit(db,user.id,'resume.scan.'+status,resumeReview[1],note);
+ return response({ok:true,message:status==='approved'?'Resume approved for third-party download.':'Resume rejected and blocked from third-party download.'});
+}
 if(p==='/api/resume-access/terms'&&m==='GET')return response({version:RESUME_TERMS_VERSION,text:RESUME_TERMS});
 if(p==='/api/resume-access/accept'&&m==='POST'){
  if(!await allowed(db,user.id,'applications','view'))return out('Forbidden',403);
