@@ -38,7 +38,7 @@ if(req.method==='GET'){
  if(!row)return fail('Resume not uploaded',404);
  if(candidate.created_by!==user.id){
   if(row.scan_status!=='approved')return fail('Resume is quarantined pending security review',403);
-  const active=await db.prepare("SELECT id FROM candidates WHERE id=? AND consent_confirmed=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking'").bind(candidateId).first();
+  const active=await db.prepare("SELECT id FROM candidates WHERE id=? AND consent_confirmed=1 AND resume_disclosure_consent=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking'").bind(candidateId).first();
   if(!active)return fail('Candidate consent or discovery access is no longer active',403);
   const purpose=String(url.searchParams.get('purpose')||'').trim().slice(0,250);
   if(purpose.length<10)return fail('A specific opportunity purpose and accepted terms are required',403);
