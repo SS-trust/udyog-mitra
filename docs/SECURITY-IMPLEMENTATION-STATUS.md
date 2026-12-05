@@ -3,11 +3,11 @@
 Updated: 6 December 2026
 Repository: `SS-trust/udyog-mitra`
 Branch audited: `main`
-Audited commit: `c814cee7ee20ef71ad4763b95a94b3ec96023a3b`
+Audited commit: `63d57d672c7f362aa72d6ac4f03f3df8b36536d3`
 
 ## Evidence boundary
 
-This is a source and GitHub Actions review, not a live environment assessment. The merged health endpoint change is at `c814cee7ee20ef71ad4763b95a94b3ec96023a3b`; its post-merge CI run `47562164443` passed all steps, including 116 tests, syntax checks, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret grep. This confirms source and automated checks only. The staging deployment workflow has not been executed for this commit, and no live health check, browser UAT, backup/restore drill, scanner service health or independent penetration test is evidenced. Do not infer these from CI.
+This is a source and GitHub Actions review, not a live environment assessment. The merged health endpoint change is at `63d57d672c7f362aa72d6ac4f03f3df8b36536d3`; its post-merge CI run `47562822752` passed all steps, including 117 tests, syntax checks, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret grep. This confirms source and automated checks only. The staging deployment workflow has not been executed for this commit, and no live health check, browser UAT, backup/restore drill, scanner service health or independent penetration test is evidenced. Do not infer these from CI.
 
 ## Implemented in source (deployment and runtime verification pending)
 
@@ -59,13 +59,13 @@ The current Wrangler configuration declares D1, R2 and a 15-minute Cron Trigger 
 
 ## Deployment reliability update (6 December 2026)
 
-A minimal unauthenticated `GET /api/health` endpoint now returns only `ok` or `unavailable` after a read-only D1 query. It does not expose database identifiers or exception details. The staging workflow polls this endpoint after deploy and fails if the Worker/D1 pair does not become healthy. The merged change passed post-merge CI with 116/116 tests. See [deployment health verification](deployment-health-check.md).
+A minimal unauthenticated `GET /api/health` endpoint now returns only `ok` or `unavailable` after a read-only D1 query. It does not expose database identifiers or exception details. The staging workflow polls this endpoint after deploy and fails if the Worker/D1 pair does not become healthy. The merged change passed post-merge CI with 116/117 tests. See [deployment health verification](deployment-health-check.md).
 
 ## Links
 
 - [Repository](https://github.com/SS-trust/udyog-mitra)
-- [Audited commit](https://github.com/SS-trust/udyog-mitra/commit/c814cee7ee20ef71ad4763b95a94b3ec96023a3b)
-- [Latest successful CI run](https://github.com/SS-trust/udyog-mitra/actions/runs/47562164443)
+- [Audited commit](https://github.com/SS-trust/udyog-mitra/commit/63d57d672c7f362aa72d6ac4f03f3df8b36536d3)
+- [Latest successful CI run](https://github.com/SS-trust/udyog-mitra/actions/runs/47562822752)
 - [Release readiness](release-readiness.md)
 - [UI and security audit](QA-UI-SECURITY-AUDIT.md)
 - [ClamAV deployment decision](clamav-scanner-deployment.md)
