@@ -79,3 +79,6 @@ CREATE TABLE opportunity_reports (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX opportunity_reports_status_idx ON opportunity_reports(status,created_at);
+
+ALTER TABLE opportunity_contacts ADD COLUMN candidate_contact_email TEXT;
+ALTER TABLE opportunity_contacts ADD COLUMN candidate_contact_mobile TEXT;
