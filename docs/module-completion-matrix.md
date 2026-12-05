@@ -1,28 +1,29 @@
 # UdyogMitra module completion matrix
 
-Updated: 22 November 2026  
+Updated: 5 December 2026  
 Branch: main  
-Latest verified CI: 80 tests passed; JavaScript syntax, package/Wrangler JSON, fresh D1 migration integrity and secret scan passed.
+Last verified automated CI: 80 tests passed on the 22 November code milestone. The repository's latest push is still 22 November 2026; this does not prove current staging deployment or browser acceptance.
 
-Percentages are engineering estimates, not code coverage or UAT pass rates. Backend means API/data implementation, frontend means usable screen/workflow implementation, and integration means verified interaction across the layers. Integration remains conservative until the latest main commit is deployed to staging and browser UAT is completed.
+Percentages are engineering estimates, not code coverage, security certification or UAT pass rates. Do not inflate them to meet a target. Integration remains below implementation until deployed staging flows are exercised.
 
 | Module | Backend | Frontend | Integration | Remaining work |
 |---|---:|---:|---:|---|
-| Registration, login, activation | 93% | 90% | 75% | Verified delivery provider, self-service recovery, session-expiry browser UAT |
-| Membership approval and roles | 92% | 88% | 75% | Full role matrix UAT, admin MFA decision |
-| Bulk onboarding and member directory | 92% | 88% | 78% | Large CSV UAT, status/role filters and export |
-| Job posting, editing and closure | 94% | 90% | 80% | Browser ownership tests, date/edge cases |
-| Job search and filters | 95% | 86% | 78% | Quota UX refinement, realistic catalogue/concurrency tests |
-| Candidate profiles and privacy | 92% | 90% | 75% | Formal retention/deletion policy, privacy UAT |
-| Matching | 90% | 82% | 65% | Resume text extraction is not implemented; matching uses structured profile fields |
-| Applications and referrals | 93% | 88% | 78% | Complete multi-role browser journey and notification handling |
-| Resume storage and access | 78% | 78% | 55% | Malware scanning/quarantine, hard storage quota, upload/download UAT |
-| Career support and mentoring | 90% | 85% | 70% | Full volunteer journey, notifications and load/error retry refinement |
-| Service impact reporting | 70% | 78% | 55% | Date filters, drill-down, verified vs member-reported outcomes |
-| Security and audit | 86% | 80% | 65% | Penetration test, admin MFA decision, device-aware limits, browser CSRF/CSP verification |
-| Deployment and operations | 85% | N/A | 60% | Deploy current main, D1/R2 backup-restore drill, alerting and production domain |
+| Registration, login, activation | 93% | 90% | 75% | Verified delivery provider, recovery, session-expiry UAT |
+| Membership approval and roles | 92% | 88% | 75% | Full role matrix UAT, admin MFA |
+| Bulk onboarding and member directory | 92% | 88% | 78% | Large CSV UAT, filters/export |
+| Job posting, editing and closure | 94% | 90% | 80% | Browser ownership tests, edge cases |
+| Job search and filters | 95% | 86% | 78% | Quota UX, concurrency tests |
+| Candidate profiles and privacy | 92% | 90% | 75% | Purpose-specific consent, retention/deletion UAT |
+| Candidate discovery / JD search | 45% | 25% | 0% | Existing candidate-to-job match only; JD-to-candidate search and download terms are specified but not implemented |
+| Matching | 90% | 82% | 65% | Structured-field matching only; resume text extraction not implemented |
+| Applications and referrals | 93% | 88% | 78% | Multi-role browser journey, notification handling |
+| Resume storage and access | 78% | 78% | 55% | Malware scan/quarantine, consented employer disclosure, T&C gate, hard quota, deletion retry |
+| Career support and mentoring | 90% | 85% | 70% | Volunteer journey, notifications, retry refinement |
+| Service impact reporting | 70% | 78% | 55% | Filters, drill-down, verified vs member-reported outcomes |
+| Security and audit | 86% | 80% | 65% | MFA decision, malware gate, CSRF/CSP browser checks, penetration test |
+| Deployment and operations | 85% | N/A | 60% | Current deploy confirmation, backup/restore, alerts, production controls |
 
-## Overall engineering estimate
+## Overall engineering estimate (last measured baseline)
 
 | Dimension | Estimated completion |
 |---|---:|
@@ -30,27 +31,32 @@ Percentages are engineering estimates, not code coverage or UAT pass rates. Back
 | Frontend implementation | 86% |
 | Integration verified | 70% |
 
-These are weighted estimates based on feature breadth and remaining risk. They should not be represented as formal acceptance percentages.
+These are the last measured baseline estimates from the 22 November milestone, not a claim that work completed on 5 December. New requirements in the JD-search and responsible resume access specification are not yet implemented and are not counted as complete.
 
-## Current code-level improvements
+## Current code-level baseline
 
-- Server-side job editing and candidate profile editing with owner checks and audit events.
-- Application status UI uses PATCH and follows the backend state machine.
-- Candidate consent version/timestamp and withdrawal anonymization; referral/mentoring notes cleared and open guidance requests cancelled.
-- Hashed-IP throttling for account, resume, content creation and admin mutation routes.
-- Same-origin checks for authenticated mutations, security headers and declared request-size caps.
-- Searchable/paginated member directory, structured bulk CSV preview, improved loading/error/empty states and impact metric cards.
+- Server-side job and candidate editing with ownership checks and audit events.
+- Application state transitions enforced by the API.
+- Candidate consent version/timestamp and withdrawal/anonymization workflow.
+- Hashed-IP throttling, same-origin mutation checks, security headers and declared request-size caps.
+- Private R2 resume storage with basic MIME/signature checks; no malware scanning.
+- Searchable member directory, CSV preview and improved UI loading/error states.
+
+## Newly documented requirements — not yet implemented
+
+See [Candidate discovery and responsible resume access](candidate-discovery-and-resume-access-terms.md). It specifies JD and structured search, anonymized results, purpose-specific candidate consent, mandatory versioned terms acceptance before download, auditable access, and the Trust contribution clause subject to formal approval.
 
 ## Gates before claiming 98%+
 
-1. Deploy current main to staging and confirm migration 0008_rate_limits_and_consent.sql is applied.
-2. Complete end-to-end UAT using separate superadmin, approver, member, job poster, job seeker and mentor accounts.
-3. Add malware scanning/quarantine and a hard R2 storage quota.
-4. Decide whether automatic resume parsing is in scope for this phase; it is not implemented currently.
-5. Approve privacy retention/deletion, account recovery delivery and admin MFA policy.
-6. Complete D1/R2 backup/restore, monitoring and security testing.
-7. Close all UAT defects and repeat the full test suite against the deployed staging build.
+1. Implement and test JD-to-candidate search, privacy filtering, explainable ranking and abuse limits.
+2. Implement server-enforced terms acceptance and auditable candidate-specific resume disclosure.
+3. Add malware scanning or quarantine/manual approval, hard storage quota and durable R2 deletion retries.
+4. Approve contribution percentage/calculation, privacy notice, retention/deletion, grievance and breach processes with Trust management and qualified counsel.
+5. Decide and implement admin MFA and verified account recovery.
+6. Deploy current main and all migrations to staging; run browser/device UAT for all roles.
+7. Complete D1/R2 backup/restore, alerting, load/concurrency tests and independent security testing.
+8. Close all critical/high findings and repeat the full CI/UAT evidence pack.
 
 ## Deployment boundary
 
-The first superadmin has successfully bootstrapped on the existing staging environment. The latest source changes are on GitHub main but have not yet been deployed to that Worker. The next staging deployment must apply the new migration before the new privacy and throttling flows can be exercised.
+The first superadmin was previously reported as successfully bootstrapped on staging. The repository last pushed on 22 November 2026; there is no deployment evidence in this document proving that latest main was deployed. Do not claim production readiness or 98% integration until deployment and UAT evidence are recorded.
