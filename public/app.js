@@ -85,7 +85,7 @@ function renderImpactReport(report){
   {metric:'Average candidate response (hours)',value:report.timing?.average_response_hours==null?'N/A':Number(report.timing.average_response_hours).toFixed(1)},
   {metric:'Average time to hire (days)',value:report.timing?.average_days_to_hire==null?'N/A':Number(report.timing.average_days_to_hire).toFixed(1)}
  ],x=>[x.metric,x.value]);
- section('Opportunity source',report.source_breakdown,x=>[x.source,x.opportunities,x.candidates]);
+ section('Opportunity source',report.source_breakdown,x=>[x.source,x.opportunities,x.applications||0,x.candidates]);
  const industryMap=new Map();for(const x of report.industries||[]){industryMap.set(x.industry,{industry:x.industry,opportunities:Number(x.opportunities||0),applications:0,hires:Number(x.reported_hires||0)})}for(const x of report.legacy?.industries||[]){const item=industryMap.get(x.industry)||{industry:x.industry,opportunities:0,applications:0,hires:0};item.applications=Number(x.applications||0);item.hires+=Number(x.hires||0);industryMap.set(x.industry,item)}const industryRows=[...industryMap.values()],allRecords=Math.max(1,industryRows.reduce((sum,x)=>sum+x.opportunities+x.applications,0));section('Industry distribution (opportunities + existing applications)',industryRows,x=>[x.industry,x.opportunities,x.applications,x.hires,((x.opportunities+x.applications)/allRecords*100).toFixed(1)+'%']);
  section('Location distribution',report.locations,x=>[x.location,x.opportunities,x.candidates]);
  section('Top community contributors',report.contributors,x=>[x.member,x.candidates_referred,x.opportunities,x.reported_hires||0]);
