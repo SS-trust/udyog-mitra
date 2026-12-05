@@ -1,36 +1,57 @@
 # UdyogMitra — release and UAT readiness
 
+Updated: 5 December 2026
+
 ## Current scope
+
 - Closed community, approved-member access.
-- Community-posted jobs only. External job board APIs are deferred to a separately approved phase.
-- Deterministic keyword ranking, related terms, filters and explainable candidate-to-job matching.
-- Candidate consent, application/referral lifecycle, private resume storage, mentoring and member administration.
+- Community-posted jobs only; external job board APIs remain deferred.
+- Deterministic keyword ranking and candidate-to-job matching using structured profile fields.
+- Candidate consent, applications/referrals, private resume storage, mentoring and member administration.
+- Newly specified: JD/structured-requirement candidate discovery and responsible resume access. This specification is not yet an implemented feature.
 
-## Implemented release improvements in this review
-- Cohesive responsive styling and workspace tabs separating jobs, candidates/referrals, career support and administration.
-- Administration navigation is hidden unless server-computed admin/approver permissions allow it; APIs remain authoritative.
-- Server-side feature checks added to job/candidate/application and employment-support routes.
-- Application lifecycle transition rules reject skipped/invalid transitions and terminal-state reopening. Job and candidate owners can edit their own records with server-side validation and audit events.
-- UI contract tests check duplicate IDs, missing JavaScript selectors, tab targets, form IDs, hidden authenticated panels and safe external links.
-- UAT/negative test catalogue, architecture, deployment, schema, maintenance and KT documentation added.
+## Implemented source baseline
 
-## Blocking items before customer UAT
-- Run the complete CI suite on the final commit and resolve every failure.
-- Deploy to an isolated staging Worker with a new UAT D1 and private R2 bucket; do not use production or SST Seva resources.
-- Execute browser/device UAT and all critical negative tests in [UAT scenarios](uat-and-negative-tests.md).
-- Fix any route-level permission or ownership defect found by UAT.
-- Confirm no broken tabs, null DOM selectors, unhandled JS errors, inaccessible form labels or mobile overflow.
-- Test Cloudflare Worker CPU for PBKDF2, rate limits and realistic concurrent search.
-- Agree on synthetic UAT test-data cleanup and evidence retention.
+- Responsive member workspace and role-gated administration navigation; server APIs remain authoritative.
+- Server-side feature/permission checks for jobs, candidates, applications and employment support.
+- Application lifecycle transition validation; owner-authorized job and candidate editing.
+- Candidate consent metadata and withdrawal/anonymization flow.
+- Private R2 resume storage, 2 MB upload cap and basic MIME/signature checks.
+- Security headers, same-origin mutation checks, hashed-IP rate limiting and request-size checks.
+- Architecture, database schema, deployment, maintenance, UAT and security documentation.
 
-## Blocking items before production
-- Add malware scanning or a documented quarantine/manual-review gate before resume downloads, plus a hard R2 storage quota.
-- Approve privacy notice, candidate retention/deletion schedule, resume retention and breach response. Consent withdrawal anonymization and removal of referral/mentoring notes are implemented.
-- Administrator-issued activation/password-reset tokens are implemented, but verified private delivery and self-service recovery are not. Consider MFA for administrators.
-- Per-IP limits cover registration, login, activation, bootstrap, resume uploads, job/candidate/application/mentoring submissions and admin mutations; JSON/multipart request sizes are capped and authenticated mutations require same-origin Origin. Add device-aware controls and complete staging CSRF verification.
-- Add operational alerts, D1/R2 backup/restore drills and incident owner rota.
-- Configure production hostname, secrets and resource IDs only after staging approval.
-- Obtain product owner, security owner and UAT sign-off.
+Last recorded CI milestone: 80 tests passed on the 22 November code milestone. This does not prove the current staging deployment, malware safety, browser UAT or penetration-test completion.
+
+## Candidate discovery and resume terms
+
+The requested JD-to-candidate search and terms-before-download flow is documented in [candidate discovery and resume access terms](candidate-discovery-and-resume-access-terms.md). Required implementation includes:
+- Search by pasted JD or structured requirements.
+- Only active, opted-in candidates; anonymized results with no direct identifiers.
+- Explainable matching and bounded/rate-limited input.
+- Candidate-specific, purpose-specific resume disclosure authorization.
+- Mandatory server-enforced, versioned terms acceptance before each applicable download.
+- Download and acceptance audit trail, immediate consent revocation and durable R2 deletion retries.
+- Trust contribution clause only after formal percentage/calculation approval and legal review.
+
+## Blocking before customer UAT
+
+- Deploy latest main to isolated staging with dedicated D1/private R2; apply every migration.
+- Complete browser/device UAT for all roles and all critical negative tests.
+- Verify role boundaries, IDOR, CSRF, CSP, session expiry, search limits and file access.
+- Test Worker CPU and concurrent search/load behavior.
+- Confirm no UI errors, inaccessible controls or mobile overflow.
+
+## Blocking before production
+
+- Malware scanning or quarantine/manual-review gate; no unreviewed resume may be downloaded.
+- Purpose-specific candidate consent and mandatory terms acceptance for resume disclosure.
+- Durable R2 deletion retry, storage quota, retention schedule and privacy/grievance process.
+- Trust-approved contribution formula and terms, reviewed by qualified Indian legal/tax/charitable-trust advisers.
+- Admin MFA decision, verified account recovery/delivery and abuse monitoring.
+- D1/R2 backup-restore drills, operational alerts, incident response owner and independent security testing.
+- Production hostname, secrets and resource IDs only after staging sign-off.
+- Product owner, security owner and UAT sign-off.
 
 ## Status
-This is a development and UAT preparation milestone. Documentation and source changes do not constitute a successful deployment, full browser test, security certification or production approval.
+
+This is a development/UAT preparation milestone. Documentation does not constitute feature implementation, successful deployment, security certification or production approval. Do not advertise the new JD search or terms gate as available until its backend, UI, migrations and negative tests are merged and deployed.
