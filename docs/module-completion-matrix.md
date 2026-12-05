@@ -49,7 +49,11 @@ New uploads default to pending quarantine. The approval endpoint requires an iso
 
 See [security implementation status](SECURITY-IMPLEMENTATION-STATUS.md) for the current controls register and closure sequence. MFA, verified recovery, scanner deployment, restore drill, alerting, browser security validation and independent penetration testing remain open.
 
-## Deployment reliability update (6 December 2026)\n\nA D1-backed `/api/health` endpoint and post-deploy staging smoke check are now implemented and passed post-merge CI (116/116 tests). Staging deployment itself has not yet been triggered or verified. This closes an automation gap, not the staging integration gate.\n\n## 98% completion gates
+## Deployment reliability update (6 December 2026)
+
+A D1-backed `/api/health` endpoint and post-deploy staging smoke check are now implemented and passed post-merge CI (116/116 tests). Staging deployment itself has not yet been triggered or verified. This closes an automation gap, not the staging integration gate.
+
+## 98% completion gates
 
 1. Deploy audited main to isolated staging and record deployed SHA plus migration status.
 2. Complete all role-based desktop/mobile UAT and critical negative tests for registration, approvals, jobs, candidate discovery, invitations, candidate responses, contact-sharing consent, reports and admin moderation.

@@ -57,7 +57,7 @@ The staging deployment workflow remains manual (`workflow_dispatch`) and applies
 
 The current Wrangler configuration declares D1, R2 and a 15-minute Cron Trigger but does not declare a `RESUME_SCANNER` service binding. That binding must be configured when the isolated scanner service is provisioned. Do not manually approve resumes as a workaround.
 
-## Deployment reliability update (6 December 2026)\n\nA minimal unauthenticated `GET /api/health` endpoint now returns only `ok` or `unavailable` after a read-only D1 query. It does not expose database identifiers or exception details. The staging workflow polls this endpoint after deploy and fails if the Worker/D1 pair does not become healthy. The endpoint and workflow change passed post-merge CI with 116/116 tests. See [deployment health verification](deployment-health-check.md).\n\n## Deployment reliability update (6 December 2026)
+## Deployment reliability update (6 December 2026)
 
 A minimal unauthenticated `GET /api/health` endpoint now returns only `ok` or `unavailable` after a read-only D1 query. It does not expose database identifiers or exception details. The staging workflow polls this endpoint after deploy and fails if the Worker/D1 pair does not become healthy. The merged change passed post-merge CI with 116/116 tests. See [deployment health verification](deployment-health-check.md).
 
