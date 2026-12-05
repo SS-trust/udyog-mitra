@@ -1,6 +1,6 @@
 # UdyogMitra module completion matrix
 
-Updated: 5 December 2026 (match percentage display and ClamAV deployment decision documented)  
+Updated: 6 December 2026 (direct candidate contact and impact-reporting specification added)  
 Branch: main  
 Latest verified source CI: 92 tests passed; JavaScript syntax, package/Wrangler JSON, fresh D1 migration integrity and secret scan passed. This CI run covers the source commit containing the deletion queue, quotas and scanner fail-closed gate; later documentation-only commits are separately checked. This does not prove staging deployment or browser acceptance.
 
@@ -14,12 +14,12 @@ Percentages are engineering estimates, not code coverage, security certification
 | Job posting, editing and closure | 94% | 90% | 80% | Browser ownership tests, edge cases |
 | Job search and filters | 95% | 86% | 78% | Quota UX, concurrency tests |
 | Candidate profiles and privacy | 92% | 90% | 75% | Purpose-specific consent, retention/deletion UAT |
-| Candidate discovery / JD search | 74% | 73% | 0% | Typed/pasted JD, .txt/.md upload, structured search and visible percentage scores added; PDF/DOCX JD extraction and deployed browser integration still pending |
+| Candidate discovery / JD search | 74% | 73% | 0% | Direct invitation/contact workflow specified; current discovery query is still coupled to approved resumes and must be decoupled for Phase 1 while preserving consent checks |
 | Matching | 90% | 86% | 65% | Match percentage now visible in candidate-to-job and JD-to-candidate result cards; structured-field matching only; resume text extraction not implemented |
-| Applications and referrals | 93% | 88% | 78% | Multi-role browser journey, notification handling |
+| Applications and referrals | 72% | 70% | 0% | Direct recruiter invitations, candidate interest/decline, poster notifications and durable status history specified; implementation and browser integration pending |
 | Resume storage and access | 89% | 84% | 55% | Versioned terms gate and manual quarantine review added; scanner service binding and deployment, hard quota, deletion retry and UAT remain |
 | Career support and mentoring | 90% | 85% | 70% | Volunteer journey, notifications, retry refinement |
-| Service impact reporting | 70% | 78% | 55% | Filters, drill-down, verified vs member-reported outcomes |
+| Service impact reporting | 35% | 25% | 0% | Existing endpoint is only aggregate counts; industry, period filters, contributor rankings, referral funnel, exports and outcome verification specified but not implemented |
 | Security and audit | 90% | 85% | 65% | Quarantine/manual review and access audit added; actual malware scanner, MFA, browser CSRF/CSP checks and penetration test remain |
 | Deployment and operations | 85% | N/A | 60% | Current deploy confirmation, backup/restore, alerts, production controls |
 
@@ -69,3 +69,12 @@ The first superadmin was previously reported as successfully bootstrapped on sta
 ## ClamAV deployment decision
 
 SST selected self-hosted ClamAV. ClamAV is GPLv2 open source with no licence fee, but it still requires a suitable always-on host; official Docker guidance recommends 4 GiB RAM. The Cloudflare Worker runtime is not suitable for running the daemon. See [ClamAV scanner deployment](clamav-scanner-deployment.md). No scanner host/service has been provisioned; resume approvals remain fail-closed until the full private scanner path is deployed and tested.
+
+
+## Direct candidate contact and impact reporting (6 December 2026)
+
+A Phase 1 specification is committed in [candidate contact and impact reporting](candidate-contact-and-impact-reporting.md). The agreed model removes Trust-office mediation: recruiters can send an opportunity invitation with their own contact email and optional application URL; candidates can express interest or decline; candidate-initiated job interest notifies the poster. The platform records each opportunity and status history for reports. Resume downloads remain deferred/restricted while ClamAV is a Phase 2 item.
+
+Important implementation dependency: current JD candidate search joins only candidates with a resume whose scan_status is approved. Because resume approval currently fails closed without the scanner service, this must be changed before Phase 1 contact discovery can work without ClamAV. Search should be based on active candidate discovery consent and profile fields, not resume scan approval. Resume download endpoints must remain blocked during the interim.
+
+The current /api/impact endpoint returns only basic aggregate counts; it is not the requested quarter/year/industry/contributor reporting system. The new reporting specification must be implemented with durable opportunity records and immutable status events before claiming those reports are available.
