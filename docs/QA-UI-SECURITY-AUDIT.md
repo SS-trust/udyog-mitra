@@ -1,6 +1,6 @@
 # UdyogMitra UI, workflow and security review
 
-Review date: 5 December 2026  
+Review date: 6 December 2026  
 Repository: SS-trust/udyog-mitra
 
 ## Verified implementation baseline
@@ -23,12 +23,12 @@ The direct recruiter invitation, candidate interest/decline, optional candidate 
 
 ## New requirement specification (implemented in source; verification pending)
 
-See [candidate discovery and resume access terms](candidate-discovery-and-resume-access-terms.md). The requested flow is JD text or structured requirements → opted-in anonymized candidates → deliberate resume download → mandatory terms acceptance → authenticated download and audit. The Trust contribution/profit-sharing clause must remain a draft until management approves the financial formula and counsel reviews it.
+JD candidate discovery uses active network discovery consent and profile fields, not resume scan approval. Results are anonymized. All resume download endpoints are blocked during Phase 1; resume terms and scanner controls remain for later enablement after ClamAV is deployed. The Trust contribution/profit-sharing clause must remain a draft until management approves the financial formula and counsel reviews it.
 
 ## Security findings and production blockers
 
 1. **Resume malware handling:** New uploads default to pending quarantine. Approval is now denied unless an isolated `RESUME_SCANNER` service binding returns `status=clean`, an engine name and a signature version. Deploy the scanner service and test infected, malformed, timeout and unavailable responses; no file is approved on scanner failure.
-2. **Resume disclosure consent:** A separate candidate resume-disclosure opt-in is now required before JD discovery. It is distinct from profile/network discovery consent; re-check it on every download. This is not permission for unrelated contact or onward sharing.
+2. **Resume disclosure consent:** Discovery requires active profile consent, network visibility and seeking status; it does not require resume-disclosure consent. Future resume downloads require a separate consent and terms gate, but are disabled now.
 3. **Terms acceptance:** Add immutable, versioned acceptance records scoped to requester, candidate and purpose; do not trust client-side acceptance alone.
 4. **R2 deletion reliability:** Durable deletion queue, scheduled retry with exponential backoff and repeated-failure logs are now in source. Verify the Cron Trigger, D1 queue and R2 delete behavior in staging; configure an operational alert on repeated failures.
 5. **Storage limits:** Source enforces 8 MiB per member and 8 GiB platform resume quotas by default, plus upload/download throttles. Confirm quota settings against the Trust's actual Cloudflare plan and storage budget.
@@ -59,13 +59,13 @@ See [candidate discovery and resume access terms](candidate-discovery-and-resume
 - [ ] Admin login, session refresh, logout and session revocation.
 - [ ] Role matrix: member cannot call admin APIs; approver/admin scope validated.
 - [ ] Job create/edit/close ownership and search quota.
-- [ ] Candidate creation with/without profile consent and separate resume-disclosure opt-in; private/paused/withdrawn discovery behavior.
+- [ ] Candidate creation with profile consent; verify discovery requires network visibility, seeking status and active consent. Resume-disclosure consent is not required for profile discovery.
 - [ ] JD search using pasted description and structured criteria.
 - [ ] Candidate match explanations and no direct identifiers in result payload.
-- [ ] Terms modal, unchecked acceptance, acceptance persistence and re-acceptance after version change.
-- [ ] Resume download: authorized, unauthorized, cross-user, stale consent, quarantined, missing object and revoked session.
+- [ ] Verify resume downloads are denied for candidate, member and admin during Phase 1; separately test terms in the Phase 2 scanner-enabled environment.
+- [ ] Resume download endpoints consistently return the Phase 1 disabled response; no R2 object is served.
 - [ ] Resume deletion retry and orphan detection.
-- [ ] Applications, referrals, mentoring and impact metrics.
+- [ ] Recruiter invitation, candidate interest/decline, optional contact sharing, block/report, admin moderation, opportunity status updates, month/quarter/year reports, filters and CSV. Reconcile legacy applications separately.
 - [ ] Verify headers, cookies, CSP, console/network errors and mobile overflow.
 
 ## Verification boundary
