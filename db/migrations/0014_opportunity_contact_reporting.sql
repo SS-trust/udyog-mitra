@@ -27,7 +27,7 @@ CREATE INDEX opportunity_contacts_job_idx ON opportunity_contacts(job_id,status,
 CREATE UNIQUE INDEX opportunity_contacts_active_unique ON opportunity_contacts(candidate_id,job_id,sender_id,source)
  WHERE status NOT IN ('declined','withdrawn','not_selected','closed');
 DROP INDEX opportunity_contacts_active_unique;
-CREATE UNIQUE INDEX opportunity_contacts_active_unique ON opportunity_contacts(candidate_id,COALESCE(job_id,''),sender_id,source)
+CREATE UNIQUE INDEX opportunity_contacts_active_unique ON opportunity_contacts(candidate_id,COALESCE(job_id,''),sender_id,source,company,role_title)
  WHERE status NOT IN ('declined','withdrawn','not_selected','closed');
 CREATE TABLE opportunity_events (
   id TEXT PRIMARY KEY,
