@@ -24,3 +24,8 @@ Staging health URL: `https://udyog-mitra-staging.samskruthisamvardhanatrust.work
 - This endpoint only verifies Worker reachability and D1 query availability.
 - Do not use this endpoint as a security certification or production readiness signal.
 - Continue to run browser UAT, role/IDOR checks, scanner tests, D1/R2 backup and restore drills, and independent penetration testing separately.
+
+
+## Current execution state
+
+The workflow is manual (`workflow_dispatch`). The latest main CI and post-deploy smoke-check code are merged, but the staging workflow has not yet been triggered for the current main commit. Do not mark staging as deployed until the GitHub Actions deployment run succeeds and records the deployed SHA and health-check result.
