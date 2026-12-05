@@ -100,6 +100,10 @@ test('impact report executes every opportunity and legacy application query with
  const filteredUrl=new URL('https://example.test/api/impact/report?from=2026-01-01&to=2026-12-31&source=legacy_application&status=submitted&industry=manufacturing&location=Bengaluru&job_id=job-1');
  const filtered=await opportunitiesApi(new Request(filteredUrl),db,{id:'admin-1'},filteredUrl);
  assert.equal(filtered.status,200);
+ const csvUrl=new URL('https://example.test/api/impact/report?from=2026-01-01&to=2026-12-31&format=csv');
+ const csv=await opportunitiesApi(new Request(csvUrl),db,{id:'admin-1'},csvUrl);
+ assert.equal(csv.headers.get('Content-Type'),'text/csv; charset=utf-8');
+ assert.match(await csv.text(),/Legacy status/);
 });
 
 test('inbox view marks only the displayed unviewed opportunity messages',async()=>{
