@@ -11,6 +11,7 @@ const app=read('public/app.js');
 const migration=read('db/migrations/0009_resume_access_terms.sql');
 const quarantineMigration=read('db/migrations/0010_resume_quarantine.sql');
 const disclosureMigration=read('db/migrations/0011_resume_disclosure_consent.sql');
+const deletionMigration=read('db/migrations/0012_resume_deletion_queue.sql');
 
 test('JD search is authenticated, bounded and limited to active opted-in candidates',()=>{
  assert.match(engagement,/\/api\/candidate-discovery\/search/);
@@ -67,4 +68,19 @@ test('resume disclosure requires separate candidate opt-in',()=>{
  assert.match(resumes,/resume_disclosure_consent=1/);
  assert.match(html,/name="resume_disclosure_confirmed"/);
  assert.match(app,/resume_disclosure_confirmed/);
+});
+
+test('resume replacement and withdrawal use durable deletion queue and scheduled retries',()=>{
+ assert.match(deletionMigration,/CREATE TABLE resume_deletion_queue/);
+ assert.match(deletionMigration,/next_attempt_at/);
+ assert.match(resumes,/INSERT OR IGNORE INTO resume_deletion_queue/);
+ assert.match(worker,/processResumeDeletionQueue/);
+ assert.match(worker,/env\.RESUMES\.delete\(item\.r2_key\)/);
+ assert.match(worker,/next_attempt_at=datetime\('now',\?\)/);
+});
+test('replacement resumes always return to pending quarantine and storage quotas are enforced',()=>{
+ assert.match(resumes,/scan_status='pending',scan_reviewed_by=NULL,scan_reviewed_at=NULL/);
+ assert.match(resumes,/RESUME_MEMBER_QUOTA_BYTES/);
+ assert.match(resumes,/RESUME_PLATFORM_QUOTA_BYTES/);
+ assert.match(worker,/resume-review-download/);
 });
