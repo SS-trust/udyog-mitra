@@ -47,7 +47,7 @@ All resume download endpoints are explicitly disabled. Candidate discovery is pr
 - Add a post-deploy smoke test to the manual staging workflow.
 - Complete desktop/mobile browser UAT for every role, including direct candidate contact, optional contact sharing, candidate responses, inbox progress updates, block/report, admin moderation and impact reporting.
 - Verify CSRF/Origin/Fetch Metadata behavior, CSP, cookies, session expiry, role/IDOR boundaries, rate limits and error states.
-- Reconcile report metrics against seeded opportunities/events; test filters, date boundaries, CSV output and formula-injection protection. The new report does not yet include historical rows in the legacy applications table or count all platform logins.
+- Reconcile report metrics against seeded opportunities/events; test filters, date boundaries, CSV output and formula-injection protection. The report includes legacy application rows using current statuses, but does not yet include their immutable stage history or outcome-source verification. It does not count all platform logins.
 - Benchmark Worker CPU, candidate search and reporting queries under concurrent load.
 
 ## Blocking before production
