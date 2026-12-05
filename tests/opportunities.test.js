@@ -95,3 +95,14 @@ test('member and admin UI exposes inbox, candidate interest, invitations, report
  assert.match(app,/share_contact:shareContact/);
  assert.match(app,/udyogmitra-impact-report\.csv/);
 });
+
+test('impact report includes the existing application lifecycle without mislabeling hires as verified',()=>{
+ assert.match(api,/FROM applications a JOIN jobs j ON j.id=a.job_id/);
+ assert.match(api,/legacySummary/);
+ assert.match(api,/legacy_application_unverified/);
+ assert.match(api,/all_unique_candidates/);
+ assert.match(api,/legacyContributors/);
+ assert.match(api,/legacyByMonth/);
+ assert.match(html,/value="legacy_application"/);
+ assert.match(app,/Legacy hires \(unverified\)/);
+});
