@@ -56,7 +56,7 @@ A candidate can be associated with multiple opportunities. Use separate records 
 
 ## Reports and dashboards
 
-The admin report supports current month, quarter, year or custom dates; filters for industry, location, job, source and status; and CSV export. It reports total approved members and members appearing in opportunity records (not every platform login).
+The admin report supports current month, quarter, year or custom dates; filters for industry, location, job, source and status; and CSV export. It reports total approved members and members appearing in opportunity/application records (not every platform login). It combines new opportunity records with existing application rows.
 
 ### Activity and funnel
 - unique candidates referred/contacted;
@@ -99,7 +99,7 @@ The admin report supports current month, quarter, year or custom dates; filters 
 - Candidate job interest creates a durable application/interest record and notifies the poster.
 - No private contact details or resume download links leak through search, invitation lists or notifications.
 - Duplicate/spam invitations are rate-limited and auditable.
-- Every status change creates an immutable event with actor and timestamp.
+- Every status change in the new opportunity flow creates an immutable event with actor and timestamp. Legacy application rows are included by current status but do not yet have equivalent immutable event history.
 - Report totals reconcile to event/record data; filters and CSV export respect permissions.
 - Unique people, opportunity counts, conversion denominators and outcome verification levels are tested.
 - Candidate withdrawal prevents new invitations, closes active opportunities, clears stored candidate contact details and retains status history subject to the approved retention policy.
@@ -116,3 +116,8 @@ The admin report supports current month, quarter, year or custom dates; filters 
 - `GET /api/impact/report`: administrator-only filtered reports and CSV export.
 
 Opportunity events are protected against update/delete by database triggers. Members can update opportunity progress from the inbox; the API checks allowed state transitions and records the actor and status event. The report aggregates new opportunity records and existing `applications` rows. Legacy application rows use their current status and do not yet have immutable status history or a stored outcome verification source. Email notifications are not configured.
+
+
+## Legacy application reporting boundary
+
+The report combines `opportunity_contacts`/`opportunity_events` with the existing `applications` table. Legacy applications are grouped by their current status, industry, location and creation month; they do not have immutable status-transition history or an outcome verification source. Legacy `hired` rows are explicitly labelled unverified. Conversion rates and response/hire timing are calculated from the new recruiter-invitation event flow. Member activity counts reflect participation in opportunity/application records, not all platform logins. Notifications are in-app only; no email delivery provider is configured.
