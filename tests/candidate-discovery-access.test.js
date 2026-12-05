@@ -14,7 +14,7 @@ const quarantineMigration=read('db/migrations/0010_resume_quarantine.sql');
 test('JD search is authenticated, bounded and limited to active opted-in candidates',()=>{
  assert.match(engagement,/\/api\/candidate-discovery\/search/);
  assert.match(engagement,/str\(d\.jd_text,6000\)/);
- assert.match(engagement,/consent_confirmed=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking'/);
+ assert.match(engagement,/c\.consent_confirmed=1 AND c\.consent_withdrawn_at IS NULL AND c\.visibility='network' AND c\.job_status='seeking'/);
  assert.match(engagement,/Candidate names, contact details and resume links are withheld/);
 });
 
