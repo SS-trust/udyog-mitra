@@ -58,3 +58,13 @@ test('candidate response requires the candidate representative and records statu
  assert.ok(db.calls.some(x=>x.sql.includes('INSERT INTO opportunity_events')));
  assert.ok(db.calls.some(x=>x.sql.includes('INSERT INTO in_app_notifications')));
 });
+
+test('candidate can explicitly share contact details when expressing job interest',async()=>{
+ const db=fakeDb({candidate:{id:'candidate-1',created_by:'candidate-owner',job_status:'seeking',consent_confirmed:1,consent_withdrawn_at:null,email:'candidate@example.com',mobile:'9876543210'},job:{id:'job-1',poster_id:'poster-1',company:'Example Ltd',title:'Technician',category:'manufacturing',location:'Bengaluru',contact_email:'',application_url:null}});
+ const response=await opportunitiesApi(request('/api/opportunities',{candidate_id:'candidate-1',job_id:'job-1',share_contact:true}),db,{id:'candidate-owner'},new URL('https://example.test/api/opportunities'));
+ const result=await read(response);
+ assert.equal(result.status,201);
+ const insert=db.calls.find(x=>x.sql.includes('INSERT INTO opportunity_contacts'));
+ assert.equal(insert.args.at(-2),'candidate@example.com');
+ assert.equal(insert.args.at(-1),'9876543210');
+});
