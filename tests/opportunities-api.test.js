@@ -8,7 +8,7 @@ function fakeDb({candidate,job,opportunity,blocked=null}={}){
   assert.equal((sql.match(/\?/g)||[]).length,args.length,'SQL bind count mismatch: '+sql);
   return {async first(){
    if(sql.includes('role_permissions'))return {allowed:1};
-   if(sql.includes('SELECT c.id,c.created_by FROM candidates'))return candidate||null;
+   if(sql.includes('SELECT c.id,c.created_by FROM candidates')||sql.includes('SELECT id,created_by,visibility,job_status'))return candidate||null;
    if(sql.includes('SELECT 1 FROM opportunity_blocks'))return blocked;
    if(sql.includes('SELECT id,sender_id,candidate_id,recipient_user_id,status FROM opportunity_contacts'))return opportunity||null;
    if(sql.includes('SELECT id FROM candidates c'))return candidate?{id:candidate.id}:null;
