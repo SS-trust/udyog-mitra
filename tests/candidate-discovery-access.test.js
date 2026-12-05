@@ -29,7 +29,7 @@ test('resume terms acceptance is versioned, purpose scoped and stored server-sid
 
 test('third-party resume downloads fail closed without current terms and active consent',()=>{
  assert.match(resumes,/resume_access_acceptances WHERE requester_id=\? AND candidate_id=\? AND purpose=\? AND terms_version=\?/);
- assert.match(resumes,/consent_confirmed=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking'/);
+ assert.match(resumes,/consent_confirmed=1 AND resume_disclosure_consent=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking'/);
  assert.match(resumes,/Accept the current resume access terms before downloading/);
 });
 
