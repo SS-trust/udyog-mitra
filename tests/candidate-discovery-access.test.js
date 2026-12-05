@@ -43,5 +43,5 @@ test('UI exposes JD search and requires explicit terms acceptance before request
  assert.match(html,/id="resumeTermsAccepted" type="checkbox" required/);
  assert.match(app,/api\/candidate-discovery\/search/);
  assert.match(app,/api\/resume-access\/accept/);
- assert.match(app,/I have read and agree to the terms/);
+ assert.match(html,/I have read and agree to the terms/);
 });
