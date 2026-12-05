@@ -3,13 +3,13 @@
 Updated: 6 December 2026
 Repository: `SS-trust/udyog-mitra`
 Branch audited: `main`
-Audited commit: `5bbc7292a1e5f90e1c2f889621ab338078b1d21a`
+Audited commit: `11f48d91064bb8cbe52ac2acd81f75a7f2ee5b95`
 
 ## Evidence boundary
 
-This is a source and GitHub Actions review, not a live environment assessment. The audited main commit has one successful CI workflow run (run 47561197272, 5 December 2026). The job completed syntax checks, package/Wrangler JSON validation, `npm test`, fresh SQLite migration integrity, and the repository's tracked-source secret grep. The latest main CI run completed all steps successfully: 108 tests passed, fresh SQLite migration integrity passed, syntax/JSON checks passed and tracked-source secret grep passed.
+This is a source and GitHub Actions review, not a live environment assessment. The audited main commit has one successful CI workflow run (run 47561629728, 5 December 2026). The job completed syntax checks, package/Wrangler JSON validation, `npm test`, fresh SQLite migration integrity, and the repository's tracked-source secret grep. The latest main CI run completed all steps successfully: 110 tests passed, fresh SQLite migration integrity passed, syntax/JSON checks passed and tracked-source secret grep passed.
 
-The audited main commit passed 108 tests. This separate review branch carries documentation updates only on top of the latest main code; the test-fixture correction was already incorporated on main. No staging deployment run, live health check, browser UAT, backup/restore drill, scanner service health, or independent penetration test was evidenced by this review. Do not infer these from the successful CI run.
+The audited main commit passed 110 tests. This separate review branch carries documentation updates only on top of the latest main code; the test-fixture correction was already incorporated on main. No staging deployment run, live health check, browser UAT, backup/restore drill, scanner service health, or independent penetration test was evidenced by this review. Do not infer these from the successful CI run.
 
 ## Implemented in source (deployment and runtime verification pending)
 
@@ -25,7 +25,7 @@ The audited main commit passed 108 tests. This separate review branch carries do
 - Resume access terms are versioned and stored server-side, but all resume download endpoints are blocked during Phase 1; terms do not override the Phase 1 block.
 - Resume deletion has a durable D1 queue, scheduled retry and exponential backoff; source exposes storage/deletion queue status.
 - Per-member and platform resume quotas are enforced in source.
-- Opportunity invitations and candidate interest are recorded; candidates can respond, explicitly share email/mobile when they choose, block/report senders and receive in-app notifications. Consent withdrawal closes active opportunities and clears platform-held candidate contact details. Status history is protected by database triggers against update/delete.
+- Opportunity invitations and candidate interest are recorded; candidates can respond, explicitly share email/mobile when they choose, block/report senders and receive in-app notifications. Member inboxes expose allowed progress updates with status history. Consent withdrawal closes active opportunities and clears platform-held candidate contact details. Status history is protected by database triggers against update/delete.
 - Impact reporting source includes month/quarter/year/custom dates, industry/location/source/status/job filters, approved-member and opportunity-active-member counts, viewed opportunities, contributor/requester summaries, industry percentages, monthly breakdown, recruiter invitation funnel/conversion rates, average response/hire timing, outcome-source breakdown and CSV export. Report access is administrator-gated; CSV cells are formula-injection guarded. Legacy application records are not yet consolidated.
 
 ## Security controls still not complete / not evidenced
