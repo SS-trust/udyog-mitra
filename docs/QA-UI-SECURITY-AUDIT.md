@@ -15,7 +15,7 @@ The 22 November source milestone included:
 - Searchable paginated member directory and bulk CSV preview/validation.
 - Server-side ownership checks for job and candidate editing.
 
-Latest main CI run 47560967342 passed 108 tests, JavaScript syntax, package/Wrangler JSON, fresh SQLite migration integrity and tracked-source secret scanning. This is not a penetration test or browser UAT.
+Latest main CI run 47560967342 passed 110 tests, JavaScript syntax, package/Wrangler JSON, fresh SQLite migration integrity and tracked-source secret scanning. This is not a penetration test or browser UAT.
 
 ## Candidate contact and reporting implementation update (6 December 2026)
 
@@ -65,7 +65,7 @@ JD candidate discovery uses active network discovery consent and profile fields,
 - [ ] Verify resume downloads are denied for candidate, member and admin during Phase 1; separately test terms in the Phase 2 scanner-enabled environment.
 - [ ] Resume download endpoints consistently return the Phase 1 disabled response; no R2 object is served.
 - [ ] Resume deletion retry and orphan detection.
-- [ ] Recruiter invitation, candidate interest/decline, optional contact sharing, block/report, admin moderation, opportunity status updates, month/quarter/year reports, filters and CSV. Reconcile legacy applications separately.
+- [ ] Recruiter invitation, candidate interest/decline, optional contact sharing, block/report, admin moderation, inbox progress updates, month/quarter/year reports, filters and CSV. Reconcile legacy applications separately.
 - [ ] Verify headers, cookies, CSP, console/network errors and mobile overflow.
 
 ## Verification boundary
