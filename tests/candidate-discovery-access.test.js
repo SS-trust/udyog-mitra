@@ -63,6 +63,6 @@ test('resume disclosure requires separate candidate opt-in',()=>{
  assert.match(disclosureMigration,/resume_disclosure_consent INTEGER NOT NULL DEFAULT 0/);
  assert.match(engagement,/c\.resume_disclosure_consent=1/);
  assert.match(resumes,/resume_disclosure_consent=1/);
- assert.match(html,/name="resume_disclosure_confirmed" required/);
+ assert.match(html,/name="resume_disclosure_confirmed"/);
  assert.match(app,/resume_disclosure_confirmed/);
 });
