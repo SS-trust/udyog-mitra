@@ -15,7 +15,7 @@ The 22 November source milestone included:
 - Searchable paginated member directory and bulk CSV preview/validation.
 - Server-side ownership checks for job and candidate editing.
 
-Latest verified automated CI passed 92 tests, JavaScript syntax, package/Wrangler JSON, fresh SQLite migration integrity and secret scanning. This is not a penetration test or browser UAT.
+Latest main CI run 47560967342 passed 108 tests, JavaScript syntax, package/Wrangler JSON, fresh SQLite migration integrity and tracked-source secret scanning. This is not a penetration test or browser UAT.
 
 ## Candidate contact and reporting implementation update (6 December 2026)
 
