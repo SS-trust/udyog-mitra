@@ -1,6 +1,6 @@
 # Candidate contact, interest and employment impact reporting
 
-Status: Phase 1 product specification; implementation and Trust approval pending.
+Status: Phase 1 source implementation committed on main; staging/UAT and Trust policy approval pending. The implementation is in src/opportunities.js and is covered by initial API tests, but end-to-end acceptance is not yet evidenced.
 Updated: 6 December 2026
 
 ## Product principle
