@@ -1,6 +1,6 @@
 # Candidate contact, interest and employment impact reporting
 
-Status: Phase 1 source implementation is committed on main. Main CI run 47562164443 passed 116 tests and fresh-migration validation. Staging/browser UAT, reporting reconciliation and Trust policy approval remain pending.
+Status: Phase 1 source implementation is committed on main. Main CI run 47562822752 passed 117 tests and fresh-migration validation. Staging/browser UAT, reporting reconciliation and Trust policy approval remain pending.
 Updated: 6 December 2026
 
 ## Product principle
@@ -120,4 +120,4 @@ Opportunity events are protected against update/delete by database triggers. Mem
 
 ## Legacy application reporting boundary
 
-The report combines `opportunity_contacts`/`opportunity_events` with the existing `applications` table. Legacy applications are grouped by their current status, industry, location and creation month; they do not have immutable status-transition history or an outcome verification source. Legacy `hired` rows are explicitly labelled unverified. Conversion rates and response/hire timing are calculated from the new recruiter-invitation event flow. Member activity counts reflect participation in opportunity/application records, not all platform logins. Notifications are in-app only; no email delivery provider is configured.
+The report combines `opportunity_contacts`/`opportunity_events` with the existing `applications` table. Legacy applications are grouped by their current status, industry, location, contributor and creation month; they do not have immutable status-transition history or an outcome verification source. CSV export includes the legacy status, industry, location and monthly breakdowns. Legacy `hired` rows are explicitly labelled unverified. Conversion rates and response/hire timing are calculated from the new recruiter-invitation event flow. Member activity counts reflect participation in opportunity/application records, not all platform logins. Notifications are in-app only; no email delivery provider is configured.
