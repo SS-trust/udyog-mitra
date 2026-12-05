@@ -1,6 +1,6 @@
 # UdyogMitra — database schema and migration reference
 
-Database: Cloudflare D1 (SQLite dialect). Database name: `udyog-mitra-db`. The database ID in `wrangler.jsonc` is intentionally a placeholder until a new independent D1 database is created. Never point this application to SST Seva D1.
+Database: Cloudflare D1 (SQLite dialect). Database name: `udyog-mitra-db`. The staging database is the independent UdyogMitra D1 resource `udyog-mitra-db` (ID `d83a50cf-1048-4608-9567-97cba13bbd71`). Never point this application to SST Seva D1. Never point this application to SST Seva D1.
 
 ## Entity relationship diagram
 ```mermaid
@@ -17,6 +17,13 @@ erDiagram
  CANDIDATES ||--o{ APPLICATIONS : receives
  JOBS ||--o{ APPLICATIONS : receives
  USERS ||--o{ APPLICATIONS : submits
+ USERS ||--o{ OPPORTUNITY_CONTACTS : sends
+ USERS ||--o{ OPPORTUNITY_CONTACTS : receives
+ CANDIDATES ||--o{ OPPORTUNITY_CONTACTS : involved
+ JOBS ||--o{ OPPORTUNITY_CONTACTS : tracks
+ OPPORTUNITY_CONTACTS ||--o{ OPPORTUNITY_EVENTS : history
+ OPPORTUNITY_CONTACTS ||--o{ IN_APP_NOTIFICATIONS : notifies
+ OPPORTUNITY_CONTACTS ||--o{ OPPORTUNITY_REPORTS : reported
  CANDIDATES ||--o| CANDIDATE_RESUMES : owns
  USERS ||--o{ ACCOUNT_ACTIVATION_TOKENS : issues
  USERS ||--o{ DAILY_SEARCH_USAGE : consumes
@@ -65,6 +72,30 @@ erDiagram
   text media_type
   integer byte_size
  }
+ OPPORTUNITY_CONTACTS {
+  text id PK
+  text job_id FK
+  text candidate_id FK
+  text sender_id FK
+  text recipient_user_id FK
+  text source
+  text status
+  text outcome_source
+ }
+ OPPORTUNITY_EVENTS {
+  text id PK
+  text opportunity_id FK
+  text actor_id FK
+  text from_status
+  text to_status
+ }
+ IN_APP_NOTIFICATIONS {
+  text id PK
+  text user_id FK
+  text opportunity_id FK
+  text kind
+  text read_at
+ }
 ```
 
 ## Tables
@@ -88,6 +119,11 @@ erDiagram
 | mentorship_requests | Career guidance requests | Candidate, requester, mentor and status |
 | mentor_profiles | Member mentor opt-in | User, areas, bio and active flag |
 | daily_search_usage | Keyword search quota | User/day composite key; count 0–50 |
+| opportunity_contacts | Recruiter invitations and candidate interest records | Candidate, sender, recipient, optional job; distinct opportunities retained separately |
+| opportunity_events | Append-only opportunity status history | Actor, from/to status, note; update/delete blocked by SQLite triggers |
+| in_app_notifications | In-app delivery records | User and optional opportunity; read timestamp |
+| opportunity_blocks | Candidate blocks for recruiters | Candidate/sender composite key; prevents new invitations |
+| opportunity_reports | Candidate unwanted-contact reports | Reporter, reported sender, reason, admin review status |
 
 ## Migration inventory
 | File | Changes |
@@ -99,6 +135,13 @@ erDiagram
 | 0005_login_throttle.sql | Login attempt throttle |
 | 0006_employment_support.sql | Candidate visibility/status, desired roles, job category, mentoring |
 | 0007_daily_search_quota.sql | Per-member UTC-day search counter |
+| 0008_rate_limits_and_consent.sql | Rate-limit buckets and consent/withdrawal fields |
+| 0009_resume_access_terms.sql | Versioned resume access terms and acceptance records |
+| 0010_resume_quarantine.sql | Resume quarantine and scan status |
+| 0011_resume_disclosure_consent.sql | Separate resume-disclosure consent fields |
+| 0012_resume_deletion_queue.sql | Durable R2 deletion retry queue |
+| 0013_login_throttle_privacy.sql | Privacy-preserving login throttle fields |
+| 0014_opportunity_contact_reporting.sql | Direct opportunity contacts, status events, notifications, blocks, reports, job contact fields and candidate-authorized contact fields |
 
 ## Migration policy
 - Apply migrations in numeric order using Wrangler's D1 migration system. Do not run edited historical migrations against an existing database.
@@ -107,3 +150,8 @@ erDiagram
 - Do not manually delete `d1_migrations` records to force reapplication.
 - Foreign-key checks are enabled in the schema validation script. Keep them enabled in test fixtures.
 - R2 objects are not included in D1 exports. Back up/retain R2 objects separately and reconcile metadata with object keys.
+
+
+## Phase 1 contact privacy
+
+`opportunity_contacts.contact_email` stores the recruiter's explicitly supplied/public job contact email. `candidate_contact_email` and `candidate_contact_mobile` are populated only when the candidate representative explicitly opts in to share them. Candidate discovery queries do not select these fields. Consent withdrawal closes active opportunities and clears these stored candidate contact fields. Resume downloads are disabled in Phase 1.
