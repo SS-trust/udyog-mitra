@@ -65,7 +65,7 @@ JD candidate discovery uses active network discovery consent and profile fields,
 - [ ] Verify resume downloads are denied for candidate, member and admin during Phase 1; separately test terms in the Phase 2 scanner-enabled environment.
 - [ ] Resume download endpoints consistently return the Phase 1 disabled response; no R2 object is served.
 - [ ] Resume deletion retry and orphan detection.
-- [ ] Recruiter invitation, candidate interest/decline, optional contact sharing, block/report, admin moderation, inbox progress updates, month/quarter/year reports, filters and CSV. Reconcile legacy applications separately.
+- [ ] Recruiter invitation, candidate interest/decline, optional contact sharing, block/report, admin moderation, inbox progress updates, month/quarter/year reports, filters and CSV. Verify legacy application current-status aggregates separately; legacy rows do not have immutable stage history or stored outcome verification.
 - [ ] Verify headers, cookies, CSP, console/network errors and mobile overflow.
 
 ## Verification boundary
