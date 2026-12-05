@@ -33,7 +33,7 @@ function jdCandidateScore(candidate,terms,location,experienceMin,experienceMax){
  return {score:Math.min(100,score+(locationMatch?10:0)+(expRequested&&expMatch?10:0)),matched_terms:matched,location_match:locationMatch,experience_match:expMatch};
 }
 
-export async function engagementApi(req,db,user,url){const p=url.pathname,m=req.method;
+export async function engagementApi(req,db,user,url,env){const p=url.pathname,m=req.method;
 if(p==='/api/admin/resume-review'&&m==='GET'){
  if(!await allowed(db,user.id,'users','view'))return out('Forbidden',403);
  return response({resumes:await rows(db.prepare("SELECT r.candidate_id,r.media_type,r.byte_size,r.uploaded_at,r.scan_status,c.full_name candidate_name,u.full_name uploaded_by FROM candidate_resumes r JOIN candidates c ON c.id=r.candidate_id JOIN users u ON u.id=r.uploaded_by WHERE r.scan_status='pending' ORDER BY r.uploaded_at ASC LIMIT 100"))});
@@ -43,6 +43,18 @@ if(resumeReviewId&&m==='POST'){
  if(!await allowed(db,user.id,'users','modify'))return out('Forbidden',403);
  const d=await req.json().catch(()=>null),status=str(d?.status,20),note=str(d?.note,500);
  if(!['approved','rejected'].includes(status)||note.length<8)return out('Choose approved/rejected and provide a review note of at least 8 characters');
+ if(status==='approved'){
+  if(!env?.RESUME_SCANNER||typeof env.RESUME_SCANNER.fetch!=='function')return out('Automated malware scanning is not configured. Resume remains quarantined.',503);
+  if(!env.RESUMES)return out('Private resume storage is not configured.',503);
+  const stored=await db.prepare("SELECT r2_key,media_type,byte_size FROM candidate_resumes WHERE candidate_id=? AND scan_status='pending'").bind(resumeReviewId).first();
+  if(!stored)return out('Pending resume not found or already reviewed',404);
+  const object=await env.RESUMES.get(stored.r2_key);if(!object)return out('Resume object is unavailable; cannot scan.',503);
+  let scanResponse;try{scanResponse=await env.RESUME_SCANNER.fetch('https://resume-scanner.internal/scan',{method:'POST',headers:{'Content-Type':stored.media_type,'X-File-Size':String(stored.byte_size),'X-Object-Key':stored.r2_key},body:object.body})}catch{return out('Malware scanner unavailable. Resume remains quarantined.',503)}
+  if(!scanResponse.ok)return out('Malware scanner did not complete successfully. Resume remains quarantined.',503);
+  const scan=await scanResponse.json().catch(()=>null);
+  if(scan?.status!=='clean'||typeof scan.engine!=='string'||!scan.engine.trim()||typeof scan.signature_version!=='string'||!scan.signature_version.trim())return out('Scanner did not return a verifiable clean result. Resume remains quarantined.',422);
+  note='Automated scan clean · '+scan.engine.slice(0,80)+' · signatures '+scan.signature_version.slice(0,80)+' · '+note;
+ }
  const changed=await db.prepare("UPDATE candidate_resumes SET scan_status=?,scan_reviewed_by=?,scan_reviewed_at=CURRENT_TIMESTAMP,scan_review_note=? WHERE candidate_id=? AND scan_status='pending'").bind(status,user.id,note,resumeReviewId).run();
  if(!changed.meta.changes)return out('Pending resume not found or already reviewed',404);
  await audit(db,user.id,'resume.scan.'+status,resumeReviewId,note);
