@@ -13,7 +13,7 @@ if(withdrawal&&req.method==='POST'){
   db.prepare('DELETE FROM candidate_resumes WHERE candidate_id=?').bind(candidateId),
   db.prepare("UPDATE applications SET note='' WHERE candidate_id=?").bind(candidateId),
   db.prepare("UPDATE mentorship_requests SET note='',status=CASE WHEN status IN ('open','accepted') THEN 'cancelled' ELSE status END,updated_at=CURRENT_TIMESTAMP WHERE candidate_id=?").bind(candidateId),
-  db.prepare("UPDATE candidates SET full_name='Withdrawn candidate',mobile=NULL,email=NULL,qualification='',skills='',experience_years=0,preferred_location='',desired_roles='',visibility='private',job_status='paused',consent_withdrawn_at=CURRENT_TIMESTAMP WHERE id=? AND created_by=?").bind(candidateId,user.id),
+  db.prepare("UPDATE candidates SET full_name='Withdrawn candidate',mobile=NULL,email=NULL,qualification='',skills='',experience_years=0,preferred_location='',desired_roles='',visibility='private',job_status='paused',resume_disclosure_consent=0,resume_disclosure_consented_at=NULL,consent_withdrawn_at=CURRENT_TIMESTAMP WHERE id=? AND created_by=?").bind(candidateId,user.id),
   db.prepare("INSERT INTO admin_audit_log(id,actor_id,action,target_id,details) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),user.id,'candidate.consent.withdrawn',candidateId,'Profile anonymized; resume access revoked; notes cleared; application status retained')
  ]);
  if(resume?.r2_key&&env.RESUMES){try{await env.RESUMES.delete(resume.r2_key)}catch(error){console.error('Candidate resume cleanup failed after consent withdrawal',{candidateId,message:String(error?.message||error).slice(0,200)})}}
