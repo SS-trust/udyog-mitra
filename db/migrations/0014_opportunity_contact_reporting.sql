@@ -26,6 +26,9 @@ CREATE INDEX opportunity_contacts_sender_idx ON opportunity_contacts(sender_id,s
 CREATE INDEX opportunity_contacts_job_idx ON opportunity_contacts(job_id,status,created_at);
 CREATE UNIQUE INDEX opportunity_contacts_active_unique ON opportunity_contacts(candidate_id,job_id,sender_id,source)
  WHERE status NOT IN ('declined','withdrawn','not_selected','closed');
+DROP INDEX opportunity_contacts_active_unique;
+CREATE UNIQUE INDEX opportunity_contacts_active_unique ON opportunity_contacts(candidate_id,COALESCE(job_id,''),sender_id,source)
+ WHERE status NOT IN ('declined','withdrawn','not_selected','closed');
 CREATE TABLE opportunity_events (
   id TEXT PRIMARY KEY,
   opportunity_id TEXT NOT NULL REFERENCES opportunity_contacts(id),
@@ -51,3 +54,28 @@ CREATE INDEX in_app_notifications_user_idx ON in_app_notifications(user_id,read_
 
 ALTER TABLE jobs ADD COLUMN contact_email TEXT NOT NULL DEFAULT '';
 ALTER TABLE jobs ADD COLUMN application_url TEXT;
+
+-- Append-only opportunity history.
+CREATE TRIGGER opportunity_events_no_update BEFORE UPDATE ON opportunity_events
+BEGIN SELECT RAISE(ABORT,'opportunity event history is immutable'); END;
+CREATE TRIGGER opportunity_events_no_delete BEFORE DELETE ON opportunity_events
+BEGIN SELECT RAISE(ABORT,'opportunity event history is immutable'); END;
+CREATE TABLE opportunity_blocks (
+  candidate_id TEXT NOT NULL REFERENCES candidates(id),
+  blocker_user_id TEXT NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(candidate_id,blocker_user_id)
+);
+CREATE TABLE opportunity_reports (
+  id TEXT PRIMARY KEY,
+  opportunity_id TEXT NOT NULL REFERENCES opportunity_contacts(id),
+  reporter_id TEXT NOT NULL REFERENCES users(id),
+  reported_user_id TEXT NOT NULL REFERENCES users(id),
+  reason TEXT NOT NULL,
+  details TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','reviewed','dismissed')),
+  reviewed_by TEXT REFERENCES users(id),
+  reviewed_at TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX opportunity_reports_status_idx ON opportunity_reports(status,created_at);
