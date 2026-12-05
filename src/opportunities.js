@@ -149,7 +149,8 @@ export async function opportunitiesApi(req,db,user,url){
   const from=clean(url.searchParams.get('from'),10)||'2000-01-01',to=clean(url.searchParams.get('to'),10)||'2999-12-31',industry=clean(url.searchParams.get('industry'),80),location=clean(url.searchParams.get('location'),150),source=clean(url.searchParams.get('source'),40),status=clean(url.searchParams.get('status'),30),jobId=clean(url.searchParams.get('job_id'),80);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)return fail('Enter a valid date range');
   if(source&&!['recruiter_invited','candidate_interest','legacy_application'].includes(source))return fail('Invalid source filter');
-  if(status&&!stages.includes(status))return fail('Invalid status filter');
+  const reportStatuses=[...stages,'submitted','acknowledged','referred','rejected'];
+  if(status&&!reportStatuses.includes(status))return fail('Invalid status filter');
   const filter="date(o.created_at) BETWEEN date(?) AND date(?) AND (?='' OR o.industry=?) AND (?='' OR o.location LIKE ?) AND (?='' OR o.source=?) AND (?='' OR o.status=?) AND (?='' OR o.job_id=?)";
   const args=[from,to,industry,industry,location,'%'+location+'%',source,source,status,status,jobId,jobId];
   const appFilter="date(a.created_at) BETWEEN date(?) AND date(?) AND (?='' OR j.category=?) AND (?='' OR j.location LIKE ?) AND (?='' OR a.status=?) AND (?='' OR a.job_id=?) AND (?='' OR ?='legacy_application')";
