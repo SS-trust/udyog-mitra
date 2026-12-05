@@ -34,6 +34,14 @@ function jdCandidateScore(candidate,terms,location,experienceMin,experienceMax){
 }
 
 export async function engagementApi(req,db,user,url,env){const p=url.pathname,m=req.method;
+if(p==='/api/admin/resume-storage-status'&&m==='GET'){
+ if(!await allowed(db,user.id,'users','view'))return out('Forbidden',403);
+ const usage=await db.prepare('SELECT COUNT(*) objects,COALESCE(SUM(byte_size),0) bytes FROM candidate_resumes').first();
+ const pending=await db.prepare("SELECT COUNT(*) count FROM candidate_resumes WHERE scan_status='pending'").first();
+ const rejected=await db.prepare("SELECT COUNT(*) count FROM candidate_resumes WHERE scan_status='rejected'").first();
+ const queue=await db.prepare("SELECT COUNT(*) pending,SUM(CASE WHEN attempts>=10 THEN 1 ELSE 0 END) repeated_failures FROM resume_deletion_queue WHERE completed_at IS NULL").first();
+ return response({objects:Number(usage?.objects||0),bytes:Number(usage?.bytes||0),pending_scans:Number(pending?.count||0),rejected:Number(rejected?.count||0),pending_deletions:Number(queue?.pending||0),repeated_deletion_failures:Number(queue?.repeated_failures||0),member_quota_bytes:8388608,platform_quota_bytes:8589934592,scanner_configured:!!env?.RESUME_SCANNER});
+}
 if(p==='/api/admin/resume-review'&&m==='GET'){
  if(!await allowed(db,user.id,'users','view'))return out('Forbidden',403);
  return response({resumes:await rows(db.prepare("SELECT r.candidate_id,r.media_type,r.byte_size,r.uploaded_at,r.scan_status,c.full_name candidate_name,u.full_name uploaded_by FROM candidate_resumes r JOIN candidates c ON c.id=r.candidate_id JOIN users u ON u.id=r.uploaded_by WHERE r.scan_status='pending' ORDER BY r.uploaded_at ASC LIMIT 100"))});
