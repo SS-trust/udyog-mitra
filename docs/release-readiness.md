@@ -17,7 +17,7 @@ Updated: 5 December 2026
 - Application lifecycle transition validation; owner-authorized job and candidate editing.
 - Candidate consent metadata and withdrawal/anonymization flow.
 - Private R2 resume storage, 2 MB upload cap and basic MIME/signature checks.
-- Security headers, same-origin mutation checks, hashed-IP rate limiting and request-size checks.
+- Security headers, same-origin mutation checks, hashed-IP rate limiting, hashed identifier+IP login lockout and request-size checks.
 - Architecture, database schema, deployment, maintenance, UAT and security documentation.
 
 Latest verified CI: 91 tests passed, including syntax, unit/negative/UI contract checks, fresh D1 migration integrity and secret scanning. This does not prove staging deployment, malware safety, browser UAT or penetration-test completion.
