@@ -8,7 +8,17 @@ const fail=(msg,status=400)=>response({error:msg},status);
 async function body(req){try{return await req.json()}catch{return null}}
 async function audit(db,actor,action,target,detail=''){await db.prepare('INSERT INTO admin_audit_log(id,actor_id,action,target_id,details) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),actor,action,target,detail).run()}
 const clean=x=>String(x??'').trim();
-export default {async fetch(req,env){const url=new URL(req.url),db=env.DB;if(!url.pathname.startsWith('/api/'))return secureResponse(await env.ASSETS.fetch(req));
+async function processResumeDeletionQueue(env){
+ const db=env.DB;if(!db||!env.RESUMES)return {processed:0,failed:0};
+ const due=await db.prepare("SELECT id,r2_key,attempts FROM resume_deletion_queue WHERE completed_at IS NULL AND next_attempt_at<=CURRENT_TIMESTAMP ORDER BY created_at LIMIT 50").all();
+ let processed=0,failed=0;
+ for(const item of due.results||[]){
+  try{await env.RESUMES.delete(item.r2_key);await db.prepare("UPDATE resume_deletion_queue SET completed_at=CURRENT_TIMESTAMP,last_error='' WHERE id=? AND completed_at IS NULL").bind(item.id).run();processed++}
+  catch(error){const attempts=Number(item.attempts||0)+1,delay=Math.min(86400,Math.pow(2,Math.min(attempts,16))*60),message=String(error?.message||error).slice(0,300);await db.prepare("UPDATE resume_deletion_queue SET attempts=?,next_attempt_at=datetime('now',?),last_error=? WHERE id=? AND completed_at IS NULL").bind(attempts,'+'+delay+' seconds',message,item.id).run();failed++;if(attempts>=10)console.error('Resume object deletion repeatedly failing; administrator action required',{queueId:item.id,attempts})}
+ }
+ return {processed,failed};
+}
+export default {async scheduled(controller,env,ctx){ctx.waitUntil(processResumeDeletionQueue(env))},async fetch(req,env){const url=new URL(req.url),db=env.DB;if(!url.pathname.startsWith('/api/'))return secureResponse(await env.ASSETS.fetch(req));
 if(!['GET','HEAD','OPTIONS'].includes(req.method)){
  const cookieSession=/(?:^|;\s*)um_session=/.test(req.headers.get('cookie')||'');
  const origin=req.headers.get('Origin');
