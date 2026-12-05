@@ -1,7 +1,7 @@
 # UdyogMitra — release and UAT readiness
 
 Updated: 6 December 2026
-Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
+Audited main commit: c814cee7ee20ef71ad4763b95a94b3ec96023a3b
 
 ## Current scope
 
@@ -14,9 +14,7 @@ Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
 
 ## Repository and CI evidence
 
-The latest main commit is `769efd7eb75238019b546d5228185ac1a0e5b3ae` (5 December 2026). GitHub Actions run 47560967342 passed all CI steps: JavaScript syntax, package/Wrangler JSON validation, 108 unit/negative/UI contract tests, fresh SQLite migration integrity and tracked-source secret grep.
-
-The documentation refresh is on a separate branch based on this audited main commit and is not yet merged. This is source/CI evidence only. There is no evidence that this exact commit was deployed to staging, that all migrations were applied to the live staging D1, or that browser UAT passed.
+The audited main commit `c814cee7ee20ef71ad4763b95a94b3ec96023a3b` includes the D1-backed health endpoint and post-deploy staging smoke check. Post-merge GitHub Actions run `47562164443` passed 116/116 tests plus JavaScript syntax, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret checks. This is source/CI evidence only. There is no evidence that this exact commit was deployed to staging, that all migrations were applied to live staging D1, or that browser UAT passed.
 
 ## Implemented in source; staging verification pending
 
@@ -44,10 +42,10 @@ All resume download endpoints are explicitly disabled. Candidate discovery is pr
 
 - Deploy audited main to isolated staging and record the exact deployed SHA.
 - Confirm every D1 migration is applied and the R2 bucket is private.
-- Add a post-deploy smoke test to the manual staging workflow.
+- The post-deploy D1-backed smoke check is now implemented; run the staging workflow and record its successful result and deployed SHA.
 - Complete desktop/mobile browser UAT for every role, including direct candidate contact, optional contact sharing, candidate responses, inbox progress updates, block/report, admin moderation and impact reporting.
 - Verify CSRF/Origin/Fetch Metadata behavior, CSP, cookies, session expiry, role/IDOR boundaries, rate limits and error states.
-- Reconcile report metrics against seeded opportunities/events; test filters, date boundaries, CSV output and formula-injection protection. The report includes legacy application rows using current statuses, but does not yet include their immutable stage history or outcome-source verification. It does not count all platform logins.
+- Reconcile report metrics against seeded opportunities/events; test filters, date boundaries, CSV output and formula-injection protection. The new report does not yet include historical rows in the legacy applications table or count all platform logins.
 - Benchmark Worker CPU, candidate search and reporting queries under concurrent load.
 
 ## Blocking before production
@@ -58,7 +56,7 @@ All resume download endpoints are explicitly disabled. Candidate discovery is pr
 - Independent authenticated security assessment and penetration testing; close all critical/high findings.
 - Product owner, security owner and UAT sign-off.
 
-## Deployment health gate (6 December 2026)\n\nThe staging Worker now exposes a minimal D1-backed `/api/health` endpoint. The manual staging workflow polls it after deployment and fails if the endpoint does not return `{status: ok}` within 60 seconds. This verifies only Worker reachability and D1 query availability; it does not replace browser UAT, R2/scanner checks or security testing. CI passed 115/115 tests for this change. See [deployment health verification](deployment-health-check.md).\n\n## Deployment policy
+## Deployment health gate (6 December 2026)\n\nThe staging Worker now exposes a minimal D1-backed `/api/health` endpoint. The manual staging workflow polls it after deployment and fails if the endpoint does not return `{status: ok}` within 60 seconds. This verifies only Worker reachability and D1 query availability; it does not replace browser UAT, R2/scanner checks or security testing. Post-merge CI passed 116/116 tests for this change. See [deployment health verification](deployment-health-check.md).\n\n## Deployment policy
 
 - Do not use SST Seva D1, R2 or login resources.
 - No paid AI, SMS or analytics services without explicit approval.
