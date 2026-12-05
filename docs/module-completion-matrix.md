@@ -31,7 +31,7 @@ Percentages are engineering estimates, not code coverage, security certification
 | Frontend implementation | 86% |
 | Integration verified | 70% |
 
-These are the last measured baseline estimates from the 22 November milestone, not a claim that work completed on 5 December. New requirements in the JD-search and responsible resume access specification are not yet implemented and are not counted as complete.
+These are the last measured baseline estimates from the 22 November milestone, not a claim that work completed on 5 December. The JD-search and responsible resume access requirements have initial source/UI implementation, but are not counted as complete until CI, staging and UAT pass.
 
 ## Current code-level baseline
 
@@ -52,9 +52,9 @@ See [Candidate discovery and responsible resume access](candidate-discovery-and-
 
 ## Gates before claiming 98%+
 
-1. Implement and test JD-to-candidate search, privacy filtering, explainable ranking and abuse limits.
-2. Implement server-enforced terms acceptance and auditable candidate-specific resume disclosure.
-3. Add malware scanning or quarantine/manual approval, hard storage quota and durable R2 deletion retries.
+1. Complete CI and staging/UAT for JD-to-candidate search, separate consent filtering, explainable ranking and abuse limits.
+2. Complete staging tests for server-enforced terms acceptance, candidate-specific consent, download audit and denial cases.
+3. Add an approved malware scanner, hard storage quota and durable R2 deletion retries; current quarantine/manual review is only an interim gate.
 4. Approve contribution percentage/calculation, privacy notice, retention/deletion, grievance and breach processes with Trust management and qualified counsel.
 5. Decide and implement admin MFA and verified account recovery.
 6. Deploy current main and all migrations to staging; run browser/device UAT for all roles.
