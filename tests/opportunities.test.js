@@ -90,5 +90,8 @@ test('member and admin UI exposes inbox, candidate interest, invitations, report
  assert.match(app,/Send opportunity invitation/);
  assert.match(app,/Report unwanted contact/);
  assert.match(app,/Block recruiter/);
+ assert.match(app,/Save progress/);
+ assert.match(app,/jobInterestCandidate/);
+ assert.match(app,/share_contact:shareContact/);
  assert.match(app,/udyogmitra-impact-report\.csv/);
 });
