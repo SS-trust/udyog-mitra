@@ -23,11 +23,11 @@ See [candidate discovery and resume access terms](candidate-discovery-and-resume
 
 ## Security findings and production blockers
 
-1. **Resume malware handling:** New uploads now default to pending quarantine; administrators can download a review copy and approve/reject with a recorded note. This is not automated malware scanning. Define and use an approved scanner process before approving any file; add automated scanning when a supported service is selected.
+1. **Resume malware handling:** New uploads default to pending quarantine. Approval is now denied unless an isolated `RESUME_SCANNER` service binding returns `status=clean`, an engine name and a signature version. Deploy the scanner service and test infected, malformed, timeout and unavailable responses; no file is approved on scanner failure.
 2. **Resume disclosure consent:** A separate candidate resume-disclosure opt-in is now required before JD discovery. It is distinct from profile/network discovery consent; re-check it on every download. This is not permission for unrelated contact or onward sharing.
 3. **Terms acceptance:** Add immutable, versioned acceptance records scoped to requester, candidate and purpose; do not trust client-side acceptance alone.
-4. **R2 deletion reliability:** Current withdrawal path can revoke DB access while an R2 delete fails. Add durable deletion tombstones/outbox, retries and alerting.
-5. **Storage limits:** Add per-user and platform-level quotas and upload/download throttles.
+4. **R2 deletion reliability:** Durable deletion queue, scheduled retry with exponential backoff and repeated-failure logs are now in source. Verify the Cron Trigger, D1 queue and R2 delete behavior in staging; configure an operational alert on repeated failures.
+5. **Storage limits:** Source enforces 8 MiB per member and 8 GiB platform resume quotas by default, plus upload/download throttles. Confirm quota settings against the Trust's actual Cloudflare plan and storage budget.
 6. **CSRF/CSP:** Browser-test same-site, cross-site, missing-Origin and non-browser requests; validate CSP on HTML, JS, CSS, API and resume responses.
 7. **Account protection:** Decide admin MFA; tune identifier-based login lockout to reduce account-lockout abuse; complete recovery delivery.
 8. **Privacy and governance:** Approve privacy notice, purposes, retention, grievance process, data deletion, breach response and Trust contribution terms with qualified Indian counsel.
