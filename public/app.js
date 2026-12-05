@@ -69,9 +69,22 @@ $('#viewOpportunityInbox').onclick=()=>loadOpportunityInbox('#opportunityInbox',
 $('#viewMyOpportunities').onclick=()=>loadOpportunityInbox('#myOpportunityResults',true);
 $('#viewImpact').onclick=()=>withButton('#viewImpact','Loading impact…',async()=>{const v=await api('/api/impact');renderImpact('#impactResults',v.counts,v.note)});
 function renderImpactReport(report){
- const target=$('#impactReportResults');target.replaceChildren();const summary=report.summary||{};const tiles=[['Opportunities',summary.opportunities],['Members active in opportunities',summary.active_members],['Unique candidates',summary.unique_candidates],['Active referrers',summary.active_referrers],['Recruiter invitations',summary.recruiter_invitations],['Referral requests / candidate interest',summary.referral_requests],['Contacted',summary.contacted],['Interested',summary.interested],['Applications',summary.applied],['Interviews',summary.interviews],['Offers',summary.offers],['Reported hires',summary.reported_hires]];
+ const target=$('#impactReportResults');target.replaceChildren();const summary=report.summary||{};const tiles=[['Opportunities',summary.opportunities],['Approved members',summary.approved_members],['Members active in opportunities',summary.active_members],['Opportunities viewed',summary.viewed_opportunities],['Unique candidates',summary.unique_candidates],['Active referrers',summary.active_referrers],['Recruiter invitations',summary.recruiter_invitations],['Referral requests / candidate interest',summary.referral_requests],['Contacted',summary.contacted],['Interested',summary.interested],['Applications',summary.applied],['Interviews',summary.interviews],['Offers',summary.offers],['Reported hires',summary.reported_hires]];
  const grid=document.createElement('div');grid.className='impact-grid';for(const [label,value] of tiles){const card=document.createElement('article');card.className='impact-card';const n=document.createElement('strong');n.textContent=String(value||0);const l=document.createElement('span');l.textContent=label;card.append(n,l);grid.append(card)}target.append(grid);
  const section=(title,rows,format)=>{const h=document.createElement('h4');h.textContent=title;target.append(h);if(!rows?.length){const p=document.createElement('p');p.textContent='No data for this period.';target.append(p);return}const table=document.createElement('table');table.className='member-table';const body=document.createElement('tbody');for(const row of rows){const tr=document.createElement('tr');const values=format(row);for(const value of values){const td=document.createElement('td');td.textContent=String(value??0);tr.append(td)}body.append(tr)}table.append(body);target.append(table)};
+ section('Recruiter invitation funnel',[
+  {stage:'Contacted',count:report.funnel?.contacted},
+  {stage:'Interested',count:report.funnel?.interested},
+  {stage:'Applied',count:report.funnel?.applied},
+  {stage:'Interview',count:report.funnel?.interviews},
+  {stage:'Offers',count:report.funnel?.offers},
+  {stage:'Hired',count:report.funnel?.hires}
+ ],x=>[x.stage,x.count||0]);
+ section('Funnel conversion rates (%)',Object.entries(report.funnel?.conversion_rates||{}).map(([stage,value])=>({stage,value:value===null?'N/A':value+'%'})),x=>[x.stage,x.value]);
+ section('Response and hiring time',[
+  {metric:'Average candidate response (hours)',value:report.timing?.average_response_hours==null?'N/A':Number(report.timing.average_response_hours).toFixed(1)},
+  {metric:'Average time to hire (days)',value:report.timing?.average_days_to_hire==null?'N/A':Number(report.timing.average_days_to_hire).toFixed(1)}
+ ],x=>[x.metric,x.value]);
  section('Opportunity source',report.source_breakdown,x=>[x.source,x.opportunities,x.candidates]);
  section('Industry distribution',report.industries,x=>[x.industry,x.opportunities,x.candidates,x.reported_hires||0,((Number(x.opportunities||0)/Math.max(1,Number(summary.opportunities||0)))*100).toFixed(1)+'% of opportunities']);
  section('Location distribution',report.locations,x=>[x.location,x.opportunities,x.candidates]);
