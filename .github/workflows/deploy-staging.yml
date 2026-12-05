@@ -26,7 +26,7 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Run automated tests
         run: npm test
@@ -45,3 +45,21 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy --name udyog-mitra-staging
+
+      - name: Verify deployed staging health
+        env:
+          STAGING_HEALTHCHECK_URL: https://udyog-mitra-staging.samskruthisamvardhanatrust.workers.dev
+        run: |
+          set -euo pipefail
+          health_file="$RUNNER_TEMP/udyog-mitra-health.json"
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error "$STAGING_HEALTHCHECK_URL/api/health" --output "$health_file"; then
+              break
+            fi
+            if [ "$attempt" -eq 12 ]; then
+              echo "Staging health endpoint did not become ready after deployment."
+              exit 1
+            fi
+            sleep 5
+          done
+          node -e "const fs=require('node:fs');const result=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));if(result.status!=='ok'){console.error('Staging health check returned an unhealthy status');process.exit(1)}console.log('Staging Worker and D1 health check passed')" "$health_file"
