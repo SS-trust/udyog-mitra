@@ -10,13 +10,20 @@ if(withdrawal&&req.method==='POST'){
  if(!candidate)return fail('Candidate not found',404);
  if(candidate.created_by!==user.id)return fail('Forbidden',403);
  const resume=await db.prepare('SELECT r2_key FROM candidate_resumes WHERE candidate_id=?').bind(candidateId).first();
+ const activeOpportunities=(await db.prepare("SELECT id,sender_id,status FROM opportunity_contacts WHERE candidate_id=? AND status IN ('sent','interested','applied','interview','offered')").bind(candidateId).all()).results||[];
  await db.batch([
   db.prepare('DELETE FROM candidate_resumes WHERE candidate_id=?').bind(candidateId),
   ...(resume?.r2_key?[db.prepare('INSERT OR IGNORE INTO resume_deletion_queue(id,r2_key,reason,requested_by) VALUES(?,?,?,?)').bind(crypto.randomUUID(),resume.r2_key,'candidate_consent_withdrawal',user.id)]:[]),
   db.prepare("UPDATE applications SET note='' WHERE candidate_id=?").bind(candidateId),
   db.prepare("UPDATE mentorship_requests SET note='',status=CASE WHEN status IN ('open','accepted') THEN 'cancelled' ELSE status END,updated_at=CURRENT_TIMESTAMP WHERE candidate_id=?").bind(candidateId),
   db.prepare("UPDATE candidates SET full_name='Withdrawn candidate',mobile=NULL,email=NULL,qualification='',skills='',experience_years=0,preferred_location='',desired_roles='',visibility='private',job_status='paused',resume_disclosure_consent=0,resume_disclosure_consented_at=NULL,consent_withdrawn_at=CURRENT_TIMESTAMP WHERE id=? AND created_by=?").bind(candidateId,user.id),
-  db.prepare("INSERT INTO admin_audit_log(id,actor_id,action,target_id,details) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),user.id,'candidate.consent.withdrawn',candidateId,'Profile anonymized; resume access revoked; notes cleared; application status retained')
+  db.prepare("INSERT INTO admin_audit_log(id,actor_id,action,target_id,details) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),user.id,'candidate.consent.withdrawn',candidateId,'Profile anonymized; resume access revoked; notes cleared; application status retained'),
+  db.prepare('UPDATE opportunity_contacts SET candidate_contact_email=NULL,candidate_contact_mobile=NULL WHERE candidate_id=?').bind(candidateId),
+  ...activeOpportunities.flatMap(o=>[
+   db.prepare("UPDATE opportunity_contacts SET status='withdrawn',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status=?").bind(o.id,o.status),
+   db.prepare('INSERT INTO opportunity_events(id,opportunity_id,actor_id,from_status,to_status,note) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),o.id,user.id,o.status,'withdrawn','Candidate withdrew consent'),
+   db.prepare('INSERT INTO in_app_notifications(id,user_id,opportunity_id,kind,title,body) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),o.sender_id,o.id,'candidate_withdrawal','Candidate withdrew consent','This candidate is no longer available for this opportunity.')
+  ])
  ]);
  if(resume?.r2_key&&env.RESUMES){try{await env.RESUMES.delete(resume.r2_key);await db.prepare('DELETE FROM resume_deletion_queue WHERE r2_key=?').bind(resume.r2_key).run()}catch(error){console.error('Candidate resume cleanup queued for retry',{candidateId,message:String(error?.message||error).slice(0,200)})}}
  return response({ok:true,message:'Candidate profile anonymized, resume access revoked, referral and mentoring notes cleared, and open guidance requests cancelled. Application status history is retained for audit.'});
