@@ -1,80 +1,63 @@
 # UdyogMitra module completion matrix
 
-Updated: 6 December 2026 (direct candidate contact and impact-reporting specification added)  
-Branch: main  
-Latest verified source CI: 92 tests passed; JavaScript syntax, package/Wrangler JSON, fresh D1 migration integrity and secret scan passed. This CI run covers the source commit containing the deletion queue, quotas and scanner fail-closed gate; later documentation-only commits are separately checked. This does not prove staging deployment or browser acceptance.
+Updated: 6 December 2026
+Repository: SS-trust/udyog-mitra
+Audited main commit: de1e84de586956f2db439e4ae62ecb9c382792a7
 
-Percentages are engineering estimates, not code coverage, security certification or UAT pass rates. Do not inflate them to meet a target. Integration remains below implementation until deployed staging flows are exercised.
+> Completion percentages are engineering estimates, not code coverage, UAT pass rates, security certification or deployment proof. The last measured aggregate baseline remains 90% backend, 86% frontend and 70% integration (22 November). The 5 December source changes have not yet been independently re-scored in staging; do not present a new 98% figure.
 
-| Module | Backend | Frontend | Integration | Remaining work |
+## Module status
+
+| Module | Backend | Frontend | Integration | Current evidence / remaining work |
 |---|---:|---:|---:|---|
-| Registration, login, activation | 93% | 90% | 75% | Verified delivery provider, recovery, session-expiry UAT |
-| Membership approval and roles | 92% | 88% | 75% | Full role matrix UAT, admin MFA |
-| Bulk onboarding and member directory | 92% | 88% | 78% | Large CSV UAT, filters/export |
-| Job posting, editing and closure | 94% | 90% | 80% | Browser ownership tests, edge cases |
-| Job search and filters | 95% | 86% | 78% | Quota UX, concurrency tests |
-| Candidate profiles and privacy | 92% | 90% | 75% | Purpose-specific consent, retention/deletion UAT |
-| Candidate discovery / JD search | 74% | 73% | 0% | Direct invitation/contact workflow specified; current discovery query is still coupled to approved resumes and must be decoupled for Phase 1 while preserving consent checks |
-| Matching | 90% | 86% | 65% | Match percentage now visible in candidate-to-job and JD-to-candidate result cards; structured-field matching only; resume text extraction not implemented |
-| Applications and referrals | 72% | 70% | 0% | Direct recruiter invitations, candidate interest/decline, poster notifications and durable status history specified; implementation and browser integration pending |
-| Resume storage and access | 89% | 84% | 55% | Versioned terms gate and manual quarantine review added; scanner service binding and deployment, hard quota, deletion retry and UAT remain |
-| Career support and mentoring | 90% | 85% | 70% | Volunteer journey, notifications, retry refinement |
-| Service impact reporting | 35% | 25% | 0% | Existing endpoint is only aggregate counts; industry, period filters, contributor rankings, referral funnel, exports and outcome verification specified but not implemented |
-| Security and audit | 90% | 85% | 65% | Quarantine/manual review and access audit added; actual malware scanner, MFA, browser CSRF/CSP checks and penetration test remain |
-| Deployment and operations | 85% | N/A | 60% | Current deploy confirmation, backup/restore, alerts, production controls |
+| Registration, login, activation | 93% | 90% | 75% | Source and automated checks; verified delivery/recovery and session-expiry browser UAT remain |
+| Membership approval and roles | 92% | 88% | 75% | Server RBAC and admin flows; MFA and full role matrix UAT remain |
+| Bulk onboarding and directory | 92% | 88% | 78% | CSV validation and searchable directory; large-file and role-scoped export UAT remain |
+| Jobs and job search | 94% | 90% | 80% | Create/edit/close/search source; browser ownership, quota and concurrency UAT remain |
+| Candidate profiles and privacy | 92% | 90% | 75% | Consent, withdrawal/anonymization and discovery preferences; approved retention/deletion policy and UAT remain |
+| Candidate discovery / JD search | 90% | 85% | 60% | Profile-based bounded search and explainable matching in source; browser tests, consent edge cases and deployed verification remain |
+| Matching | 90% | 86% | 65% | Structured profile matching and visible match scores; resume-text extraction intentionally not implemented |
+| Applications, invitations and referrals | 90% | 88% | 65% | Direct recruiter invitation, candidate interest/decline, optional candidate contact sharing, notifications, block/report, status history in source; full browser/UAT and delivery checks remain |
+| Resume storage and access | 89% | 84% | 45% | Private R2, quarantine, terms, quotas and deletion queue in source; scanner service absent, so approvals fail closed; no resume-download launch |
+| Career support and mentoring | 90% | 85% | 70% | Core journeys in source; volunteer notifications/retry and role-based UAT remain |
+| Service impact reporting | 85% | 80% | 55% | Date/industry/location/source/status/job filters, monthly breakdown, contributors/requesters, outcome-source grouping and CSV export in source; reconciliation, CSV/browser UAT and staging verification remain |
+| Security and audit | 90% | 85% | 60% | Headers, origin checks, hashed rate limits, consent/audit, quarantine and immutable opportunity events in source; MFA, recovery, scanner, browser validation, backups, alerting and penetration test remain |
+| Deployment and operations | 85% | N/A | 50% | Manual staging workflow and migration/backup runbooks exist; latest deployment, smoke checks, restore drill and operational alerting not evidenced |
 
-## Overall engineering estimate (last measured baseline)
+The module estimates above are a planning view derived from source review, not a fresh independent measurement. Integration percentages remain deliberately lower because the audited main commit has not been proven deployed and exercised in staging.
 
-| Dimension | Estimated completion |
-|---|---:|
-| Backend implementation | 90% |
-| Frontend implementation | 86% |
-| Integration verified | 70% |
+## Current repository verification
 
-These are the last measured baseline estimates from the 22 November milestone, not a claim that work completed on 5 December. The JD-search and responsible resume access requirements have initial source/UI implementation, but are not counted as complete until CI, staging and UAT pass.
+- Main branch at audited commit `de1e84de586956f2db439e4ae62ecb9c382792a7`.
+- Latest CI run 47560554034 passed on 5 December 2026. The workflow ran JS syntax checks, package/Wrangler JSON validation, npm tests, fresh SQLite migration integrity and tracked-source secret grep. Project docs report 92 tests passed.
+- No open PRs and only main branch existed at audit time.
+- CI success does not establish staging deployment, browser UAT, malware scanning, backup/restore, penetration testing or production readiness.
 
-## Current code-level baseline
+## Important current feature status
 
-- Server-side job and candidate editing with ownership checks and audit events.
-- Application state transitions enforced by the API.
-- Candidate consent version/timestamp and withdrawal/anonymization workflow.
-- Hashed-IP throttling, same-origin mutation checks, security headers and declared request-size caps.
-- Private R2 resume storage with basic MIME/signature checks; no malware scanning.
-- Searchable member directory, CSV preview and improved UI loading/error states.
+### Direct candidate contact and reporting
 
-## JD discovery and resume-access implementation status
+The Phase 1 direct-contact flow is now implemented in source: recruiter invitations carry recruiter contact email and optional application URL; candidates can respond interested/declined; candidate job interest notifies the poster; candidate contact details are shared only when the candidate explicitly chooses; block/report and administrator moderation endpoints exist. Opportunity status changes are recorded in an append-only event table. The reporting endpoint supports date and business filters, contributor/requester lists, monthly trends, outcome source breakdown and CSV export.
 
-Source changes now add POST /api/candidate-discovery/search, separate candidate resume-disclosure opt-in, versioned purpose-scoped resume terms acceptance, third-party download enforcement, per-IP search/download limits, and an administrator quarantine queue. New uploads default to pending review; approvals fail closed unless an isolated `RESUME_SCANNER` service binding returns a clean verdict with engine and signature version. A durable R2 deletion outbox, 15-minute retry trigger, exponential backoff, 8 MiB/member plus 8 GiB/platform default quotas and administrator storage-health view are implemented in source. The scanner service itself is not yet provisioned, and staging deployment/UAT have not been verified. The source commit with these features passed 87 CI tests and fresh-migration checks. Staging deployment/UAT have not been verified.
+The specification is in [candidate contact and impact reporting](candidate-contact-and-impact-reporting.md). This is not yet staging-verified. The report endpoint's aggregate metrics must be reconciled against seeded event histories and checked for role scoping before the feature is called complete.
 
-## Remaining policy and security decisions
+### Resume safety
 
-See [Candidate discovery and responsible resume access](candidate-discovery-and-resume-access-terms.md) for full requirements and draft terms. Source controls are committed; the Trust contribution formula and legal review, provisioning the isolated ClamAV scanner service, staging deployment/UAT, MFA, backup/restore evidence and operational alerting remain open.
+New uploads default to pending quarantine. The approval endpoint requires an isolated `RESUME_SCANNER` service binding and a clean verdict containing engine and signature version. The scanner host/adapter is not provisioned and the current Wrangler configuration has no service binding. Resume approvals/downloads must remain disabled until scanner deployment and EICAR/infected/timeout/unavailable tests pass.
 
-## Gates before claiming 98%+
+### Security and operations
 
-1. Complete CI and staging/UAT for JD-to-candidate search, separate consent filtering, explainable ranking and abuse limits.
-2. Complete staging tests for server-enforced terms acceptance, candidate-specific consent, download audit and denial cases.
-3. A scanner service contract is now required before approval; deploy/configure the isolated scanner adapter and Worker binding. Per-member and platform storage quotas plus durable R2 deletion retry queue/scheduled processing are in source. Verify retries, quota boundaries and scanner failures in staging.
-4. Approve contribution percentage/calculation, privacy notice, retention/deletion, grievance and breach processes with Trust management and qualified counsel.
-5. Decide and implement admin MFA and verified account recovery.
-6. Deploy current main and all migrations to staging; run browser/device UAT for all roles.
-7. Complete D1/R2 backup/restore, alerting, load/concurrency tests and independent security testing.
-8. Close all critical/high findings and repeat the full CI/UAT evidence pack.
+See [security implementation status](SECURITY-IMPLEMENTATION-STATUS.md) for the current controls register and closure sequence. MFA, verified recovery, scanner deployment, restore drill, alerting, browser security validation and independent penetration testing remain open.
 
-## Deployment boundary
+## 98% completion gates
 
-The first superadmin was previously reported as successfully bootstrapped on staging. The repository last pushed on 22 November 2026; there is no deployment evidence in this document proving that latest main was deployed. Do not claim production readiness or 98% integration until deployment and UAT evidence are recorded.
+1. Deploy audited main to isolated staging and record deployed SHA plus migration status.
+2. Complete all role-based desktop/mobile UAT and critical negative tests for registration, approvals, jobs, candidate discovery, invitations, candidate responses, contact-sharing consent, reports and admin moderation.
+3. Provision isolated scanner and prove clean/infected/EICAR/timeout/unavailable behavior; preserve fail-closed resume handling.
+4. Implement admin MFA and secure verified account recovery.
+5. Verify consent withdrawal, account/data deletion, durable R2 deletion retry and retention rules.
+6. Reconcile impact report totals, distinct-person counts, event funnel and outcome-source integrity; verify CSV export and formula-injection handling.
+7. Complete D1/R2 backup and restore drill, operational alerts, load/concurrency tests and independent penetration testing.
+8. Close all critical/high findings and attach repeatable evidence.
 
-
-## ClamAV deployment decision
-
-SST selected self-hosted ClamAV. ClamAV is GPLv2 open source with no licence fee, but it still requires a suitable always-on host; official Docker guidance recommends 4 GiB RAM. The Cloudflare Worker runtime is not suitable for running the daemon. See [ClamAV scanner deployment](clamav-scanner-deployment.md). No scanner host/service has been provisioned; resume approvals remain fail-closed until the full private scanner path is deployed and tested.
-
-
-## Direct candidate contact and impact reporting (6 December 2026)
-
-A Phase 1 specification is committed in [candidate contact and impact reporting](candidate-contact-and-impact-reporting.md). The agreed model removes Trust-office mediation: recruiters can send an opportunity invitation with their own contact email and optional application URL; candidates can express interest or decline; candidate-initiated job interest notifies the poster. The platform records each opportunity and status history for reports. Resume downloads remain deferred/restricted while ClamAV is a Phase 2 item.
-
-Important implementation dependency: current JD candidate search joins only candidates with a resume whose scan_status is approved. Because resume approval currently fails closed without the scanner service, this must be changed before Phase 1 contact discovery can work without ClamAV. Search should be based on active candidate discovery consent and profile fields, not resume scan approval. Resume download endpoints must remain blocked during the interim.
-
-The current /api/impact endpoint returns only basic aggregate counts; it is not the requested quarter/year/industry/contributor reporting system. The new reporting specification must be implemented with durable opportunity records and immutable status events before claiming those reports are available.
+Do not raise the overall integration estimate to 98% until these gates are evidenced.
