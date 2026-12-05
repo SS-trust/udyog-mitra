@@ -20,7 +20,8 @@ function fakeDb(options={}) {
        if(sql.startsWith('SELECT r2_key FROM candidate_resumes'))return resume;
        return null;
       },
-      async run(){return{meta:{changes:1}}}
+      async run(){return{meta:{changes:1}}},
+      async all(){return{results:[]}}
      };
     }
    };
