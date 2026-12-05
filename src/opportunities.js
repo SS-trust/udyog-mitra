@@ -125,15 +125,15 @@ export async function opportunitiesApi(req,db,user,url){
   if(!await allowed(db,user.id,'applications','modify'))return fail('Forbidden',403);
   const d=await req.json().catch(()=>null),next=clean(d?.status,20),note=clean(d?.note,500),source=d?.outcome_source;
   if(!stages.includes(next)||!['candidate_reported','recruiter_reported','independently_verified',null,undefined].includes(source))return fail('Invalid status or outcome source');
-  const row=await db.prepare('SELECT id,job_id,candidate_id,sender_id,recipient_user_id,status FROM opportunity_contacts WHERE id=?').bind(statusRoute[1]).first();
+  const row=await db.prepare('SELECT id,job_id,candidate_id,sender_id,recipient_user_id,source,status FROM opportunity_contacts WHERE id=?').bind(statusRoute[1]).first();
   if(!row)return fail('Opportunity not found',404);
   const job=row.job_id?await db.prepare('SELECT poster_id FROM jobs WHERE id=?').bind(row.job_id).first():null;
   const actorIsSender=row.sender_id===user.id,actorIsPoster=job?.poster_id===user.id,actorIsRecipient=row.recipient_user_id===user.id;
   if(!actorIsSender&&!actorIsPoster&&!actorIsRecipient)return fail('Forbidden',403);
-  const allowedNext={sent:['interview','offered','hired','not_selected','closed'],interested:['applied','interview','offered','hired','not_selected','withdrawn','closed'],applied:['interview','offered','hired','not_selected','withdrawn','closed'],interview:['offered','hired','not_selected','withdrawn','closed'],offered:['hired','not_selected','withdrawn','closed'],hired:[],declined:[],not_selected:[],withdrawn:[],closed:[]};
+  const allowedNext={sent:['applied','interview','offered','hired','not_selected','closed'],interested:['applied','interview','offered','hired','not_selected','withdrawn','closed'],applied:['interview','offered','hired','not_selected','withdrawn','closed'],interview:['offered','hired','not_selected','withdrawn','closed'],offered:['hired','not_selected','withdrawn','closed'],hired:[],declined:[],not_selected:[],withdrawn:[],closed:[]};
   if(!allowedNext[row.status]?.includes(next))return fail('This status transition is not allowed',409);
   if(next==='hired'&&!source)return fail('Record whether this hire is candidate-reported, recruiter-reported or independently verified');
-  if(next==='hired'&&source==='candidate_reported'&&!actorIsRecipient)return fail('Only the candidate representative can report a candidate-reported hire',403);
+  if(next==='hired'&&source==='candidate_reported'&&!((row.source==='candidate_interest'&&actorIsSender)||(row.source==='recruiter_invited'&&actorIsRecipient)))return fail('Only the candidate representative can report a candidate-reported hire',403);
   if(next==='hired'&&source==='recruiter_reported'&&!actorIsSender&&!actorIsPoster)return fail('Only the recruiter or job poster can report a recruiter-reported hire',403);
   if(next==='hired'&&source==='independently_verified'&&(!await allowed(db,user.id,'users','modify')||note.length<8))return fail('Administrator verification and an evidence note of at least 8 characters are required',403);
   const changed=await db.prepare('UPDATE opportunity_contacts SET status=?,updated_at=CURRENT_TIMESTAMP,outcome_source=CASE WHEN ?=\'hired\' THEN ? ELSE outcome_source END,outcome_note=CASE WHEN ?=\'hired\' THEN ? ELSE outcome_note END WHERE id=? AND status=?').bind(next,next,source||null,next,note,statusRoute[1],row.status).run();
