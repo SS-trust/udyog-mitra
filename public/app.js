@@ -78,6 +78,15 @@ $('#viewGuidance').onclick=()=>withButton('#viewGuidance','Loading guidance…',
 document.querySelectorAll('.tab-button').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.tab;document.querySelectorAll('.tab-button').forEach(x=>x.classList.toggle('active',x===button));document.querySelectorAll('[data-panel]').forEach(panel=>{panel.hidden=panel.id!==target;panel.classList.toggle('active',panel.id===target)})}));
 
 
+$('#resumeStorageStatusBtn').onclick=async()=>{
+ const target=$('#resumeStorageStatus');target.textContent='Loading resume storage health…';
+ try{
+  const s=await api('/api/admin/resume-storage-status');
+  const mib=n=>(Number(n||0)/1024/1024).toFixed(2)+' MiB';
+  target.textContent='Stored files: '+s.objects+' · Used: '+mib(s.bytes)+' / '+mib(s.platform_quota_bytes)+' · Pending scan: '+s.pending_scans+' · Rejected: '+s.rejected+' · Pending R2 deletions: '+s.pending_deletions+' · Repeated deletion failures: '+s.repeated_deletion_failures+' · Malware scanner: '+(s.scanner_configured?'configured':'NOT CONFIGURED — approvals blocked');
+  target.dataset.kind=s.repeated_deletion_failures||!s.scanner_configured?'warning':'success';
+ }catch(error){showError(error.message);target.textContent='Unable to load storage health.'}
+};
 $('#resumeReviewBtn').onclick=async()=>{
  const target=$('#resumeReviewList');target.textContent='Loading quarantined resumes…';
  try{
