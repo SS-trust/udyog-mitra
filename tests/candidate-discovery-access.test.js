@@ -49,7 +49,7 @@ test('UI exposes JD search and requires explicit terms acceptance before request
 
 test('new resumes are quarantined until administrator review',()=>{
  assert.match(quarantineMigration,/scan_status TEXT NOT NULL DEFAULT 'pending'/);
- assert.match(engagement,/api\\/admin\\/resume-review/);
+ assert.ok(engagement.includes("'/api/admin/resume-review'"));
  assert.match(engagement,/scan_status='pending'/);
  assert.match(engagement,/resume\.scan\.'\+status/);
  assert.match(resumes,/Resume is quarantined pending security review/);
