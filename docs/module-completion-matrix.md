@@ -29,7 +29,7 @@ The module estimates above are a planning view derived from source review, not a
 ## Current repository verification
 
 - Main branch at audited commit `63d57d672c7f362aa72d6ac4f03f3df8b36536d3`; PR #3 merged the health endpoint and staging smoke-check automation.
-- Post-merge CI run 47562822752 passed 116/117 tests, JavaScript syntax, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret checks.
+- Post-merge CI run 47562822752 passed 117/117 tests, JavaScript syntax, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret checks.
 - The D1-backed `/api/health` endpoint and post-deploy staging poll are included in main. The staging workflow has not yet been run against the live staging environment.
 - CI success does not establish browser UAT, malware scanning, backup/restore, penetration testing or production readiness.
 
