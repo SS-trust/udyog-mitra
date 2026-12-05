@@ -43,7 +43,7 @@ const previousSession=session;session=async(showFailure=false)=>{const ok=await 
 
 
 action('#activateForm',d=>api('/api/activate',d));
-async function showPending(){const v=await api('/api/admin/pending');const list=$('#pendingList');list.replaceChildren();for(const u of v.users){const row=document.createElement('div');row.className='job-card';const name=document.createElement('strong');name.textContent=u.full_name+' ('+u.mobile+')';row.append(name);for(const status of ['approved','rejected']){const b=document.createElement('button');b.type='button';b.textContent=status==='approved'?'Approve':'Reject';b.setAttribute('aria-label',(status==='approved'?'Approve ':'Reject ')+u.full_name);b.onclick=async()=>{if(status==='rejected'&&!confirm('Reject the membership request from '+u.full_name+'?'))return;b.disabled=true;b.textContent=status==='approved'?'Approving…':'Rejecting…';try{await api('/api/admin/review',{user_id:u.id,status});notice.textContent=status==='approved'?'Membership approved. The member can now sign in.':'Membership request rejected.';notice.dataset.kind='success';await showPending()}catch(e){showError(e.message);b.disabled=false;b.textContent=status==='approved'?'Approve':'Reject'}};row.append(b)}list.append(row)}}
+async function showPending(){const v=await api('/api/admin/pending');const list=$('#pendingList');list.replaceChildren();for(const u of v.users){const row=document.createElement('div');row.className='job-card';const name=document.createElement('strong');name.textContent=u.full_name+' ('+u.mobile+')';row.append(name);for(const status of ['rejected']){const b=document.createElement('button');b.type='button';b.textContent=status==='approved'?'Approve':'Reject';b.setAttribute('aria-label',(status==='approved'?'Approve ':'Reject ')+u.full_name);b.onclick=async()=>{if(status==='rejected'&&!confirm('Reject the membership request from '+u.full_name+'?'))return;b.disabled=true;b.textContent=status==='approved'?'Approving…':'Rejecting…';try{await api('/api/admin/review',{user_id:u.id,status});notice.textContent=status==='approved'?'Membership approved. The member can now sign in.':'Membership request rejected.';notice.dataset.kind='success';await showPending()}catch(e){showError(e.message);b.disabled=false;b.textContent=status==='approved'?'Approve':'Reject'}};row.append(b)}list.append(row)}}
 $('#pendingBtn').onclick=()=>showPending().catch(e=>notice.textContent=e.message);
 $('#issueToken').onclick=async()=>{try{const v=await api('/api/admin/users/activation',{user_id:$('#activateUserId').value});$('#data').textContent='Private activation token (expires in 24h): '+v.activation_token+'\nDeliver privately to the intended person.'}catch(e){showError(e.message)}};
 $('#suspendUser').onclick=async()=>{if(!confirm('Suspend this member and revoke sessions?'))return;try{await api('/api/admin/users/suspend',{user_id:$('#suspendUserId').value});notice.textContent='Member suspended';notice.dataset.kind='success'}catch(e){showError(e.message)}};
@@ -140,14 +140,14 @@ $('#resumeReviewBtn').onclick=async()=>{
    const card=document.createElement('article');card.className='job-card';
    const title=document.createElement('strong');title.textContent=item.candidate_name+' · '+item.media_type+' · '+Math.ceil(item.byte_size/1024)+' KB';card.append(title);
    const info=document.createElement('p');info.textContent='Uploaded by '+item.uploaded_by+' on '+new Date(item.uploaded_at).toLocaleString()+' · Pending security review';card.append(info);
-   const inspect=document.createElement('a');inspect.href='/api/admin/resumes/'+encodeURIComponent(item.candidate_id)+'/review-download';inspect.textContent='Download isolated review copy';inspect.className='resume-link';card.append(inspect);
-   const note=document.createElement('textarea');note.maxLength=500;note.placeholder='Review note: identify the scanner/result or rejection reason';note.setAttribute('aria-label','Resume review note');card.append(note);
+   const disabled=document.createElement('p');disabled.textContent='Phase 1: resume review downloads and approvals are disabled. ClamAV scanning will be enabled only in Phase 2.';card.append(disabled);
+   const note=document.createElement('textarea');note.maxLength=500;note.placeholder='Reason for rejecting this quarantined upload';note.setAttribute('aria-label','Resume review note');card.append(note);
    for(const status of ['approved','rejected']){
-    const action=document.createElement('button');action.type='button';action.className='button button-outline';action.textContent=status==='approved'?'Approve after clean scan':'Reject and block';action.onclick=async()=>{
+    const action=document.createElement('button');action.type='button';action.className='button button-outline';action.textContent='Reject and block';action.onclick=async()=>{
      if(note.value.trim().length<8){showError('Enter a review note of at least 8 characters.');return}
-     if(status==='approved'&&!confirm('Confirm that this file was checked using the Trust-approved malware scanning process and is safe to share?'))return;
+     
      action.disabled=true;
-     try{await api('/api/admin/resumes/'+encodeURIComponent(item.candidate_id)+'/review',{status,note:note.value.trim()});notice.textContent=status==='approved'?'Resume approved for third-party download.':'Resume rejected and blocked.';notice.dataset.kind='success';$('#resumeReviewBtn').click()}
+     try{await api('/api/admin/resumes/'+encodeURIComponent(item.candidate_id)+'/review',{status,note:note.value.trim()});notice.textContent='Resume rejected and blocked.';notice.dataset.kind='success';$('#resumeReviewBtn').click()}
      catch(error){showError(error.message);action.disabled=false}
     };card.append(action)
    }
