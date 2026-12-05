@@ -43,7 +43,7 @@ The specification is in [candidate contact and impact reporting](candidate-conta
 
 ### Resume safety
 
-New uploads default to pending quarantine. The approval endpoint requires an isolated `RESUME_SCANNER` service binding and a clean verdict containing engine and signature version. The scanner host/adapter is not provisioned and the current Wrangler configuration has no service binding. Resume approvals/downloads must remain disabled until scanner deployment and EICAR/infected/timeout/unavailable tests pass.
+New uploads default to pending quarantine. The approval endpoint requires an isolated `RESUME_SCANNER` service binding and a clean verdict containing engine and signature version. The scanner host/adapter is not provisioned and the current Wrangler configuration has no service binding. All resume downloads are disabled in Phase 1. ClamAV is a Phase 2 dependency; scanner deployment, EICAR/infected/timeout/unavailable tests and explicit policy approval are required before any later enablement.
 
 ### Security and operations
 
@@ -51,7 +51,7 @@ See [security implementation status](SECURITY-IMPLEMENTATION-STATUS.md) for the 
 
 ## Deployment reliability update (6 December 2026)
 
-A D1-backed `/api/health` endpoint and post-deploy staging smoke check are now implemented and passed post-merge CI (116/117 tests). Staging deployment itself has not yet been triggered or verified. This closes an automation gap, not the staging integration gate.
+A D1-backed `/api/health` endpoint and post-deploy staging smoke check are now implemented and passed post-merge CI (117/117 tests). Staging deployment itself has not yet been triggered or verified. This closes an automation gap, not the staging integration gate.
 
 ## 98% completion gates
 
