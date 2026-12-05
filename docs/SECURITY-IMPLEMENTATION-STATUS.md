@@ -3,11 +3,11 @@
 Updated: 6 December 2026
 Repository: `SS-trust/udyog-mitra`
 Branch audited: `main`
-Audited commit: `de1e84de586956f2db439e4ae62ecb9c382792a7`
+Audited commit: `769efd7eb75238019b546d5228185ac1a0e5b3ae`
 
 ## Evidence boundary
 
-This is a source and GitHub Actions review, not a live environment assessment. The audited main commit has one successful CI workflow run (run 47560554034, 5 December 2026). The job completed syntax checks, package/Wrangler JSON validation, `npm test`, fresh SQLite migration integrity, and the repository's tracked-source secret grep. The project documentation reports 92 tests passed. No open pull requests were present. Only the `main` branch was present at audit time.
+This is a source and GitHub Actions review, not a live environment assessment. The audited main commit has one successful CI workflow run (run 47560967342, 5 December 2026). The job completed syntax checks, package/Wrangler JSON validation, `npm test`, fresh SQLite migration integrity, and the repository's tracked-source secret grep. The latest main CI run completed all steps successfully: 108 tests passed, fresh SQLite migration integrity passed, syntax/JSON checks passed and tracked-source secret grep passed.
 
 A follow-up documentation/test branch, `security-readiness-2026-12-06-v2`, also passed CI at commit `aca7b229d3c4653f7047a8131426393be941cb0e`: 106 tests passed, fresh SQLite migration integrity passed, syntax/JSON checks passed and the tracked-source secret grep passed. The privacy-withdrawal test fixture was subsequently corrected on main; this branch carries the updated documentation on top of the latest main code. No staging deployment run, live health check, browser UAT, backup/restore drill, scanner service health, or independent penetration test was evidenced by this review. Do not infer these from the successful CI run.
 
@@ -62,8 +62,8 @@ The current Wrangler configuration declares D1, R2 and a 15-minute Cron Trigger 
 ## Links
 
 - [Repository](https://github.com/SS-trust/udyog-mitra)
-- [Audited commit](https://github.com/SS-trust/udyog-mitra/commit/de1e84de586956f2db439e4ae62ecb9c382792a7)
-- [Latest successful CI run](https://github.com/SS-trust/udyog-mitra/actions/runs/47560554034)
+- [Audited commit](https://github.com/SS-trust/udyog-mitra/commit/769efd7eb75238019b546d5228185ac1a0e5b3ae)
+- [Latest successful CI run](https://github.com/SS-trust/udyog-mitra/actions/runs/47560967342)
 - [Release readiness](release-readiness.md)
 - [UI and security audit](QA-UI-SECURITY-AUDIT.md)
 - [ClamAV deployment decision](clamav-scanner-deployment.md)
