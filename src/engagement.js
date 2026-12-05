@@ -19,7 +19,7 @@ const RESUME_TERMS=`UdyogMitra Responsible Candidate Information and Resume Acce
 10. No employment relationship: The Trust is not the employer, recruitment agent or guarantor of placement unless separately agreed in writing.
 11. Audit and enforcement: Acceptance and downloads are logged for security and accountability. Access may be suspended for breach; the Trust may investigate complaints and pursue lawful remedies.
 12. Authority: I am authorized to access the platform and, when acting for a company, to bind myself and ensure relevant personnel comply.`;
-const wordTokens=value=>[...new Set((String(value||'').toLowerCase().match(/[\\p{L}\\p{M}\\p{N}+#.]+/gu)||[]).filter(x=>x.length>1))];
+const wordTokens=value=>[...new Set((String(value||'').toLowerCase().match(/[\p{L}\p{M}\p{N}+#.]+/gu)||[]).filter(x=>x.length>1))];
 function jdCandidateScore(candidate,terms,location,experienceMin,experienceMax){
  const fields=wordTokens([candidate.skills,candidate.desired_roles,candidate.qualification].join(' '));
  const matched=terms.filter(t=>fields.includes(t));
