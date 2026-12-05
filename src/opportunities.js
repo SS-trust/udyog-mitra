@@ -51,8 +51,9 @@ export async function opportunitiesApi(req,db,user,url){
  const block=path.match(/^\/api\/opportunities\/([^/]+)\/block$/);
  if(block&&method==='POST'){
   if(!await allowed(db,user.id,'applications','modify'))return fail('Forbidden',403);
-  const row=await db.prepare('SELECT id,candidate_id,sender_id,status FROM opportunity_contacts WHERE id=? AND recipient_user_id=?').bind(block[1],user.id).first();
+  const row=await db.prepare('SELECT id,candidate_id,sender_id,source,status FROM opportunity_contacts WHERE id=? AND recipient_user_id=?').bind(block[1],user.id).first();
   if(!row)return fail('Opportunity not found',404);
+  if(row.source!=='recruiter_invited')return fail('Only candidates receiving recruiter invitations can block that recruiter here',403);
   await db.prepare('INSERT OR IGNORE INTO opportunity_blocks(candidate_id,blocker_user_id) VALUES(?,?)').bind(row.candidate_id,row.sender_id).run();
   const active=await list(db.prepare("SELECT id,status FROM opportunity_contacts WHERE candidate_id=? AND sender_id=? AND status IN ('sent','interested','applied')").bind(row.candidate_id,row.sender_id));
   for(const item of active){const changed=await db.prepare("UPDATE opportunity_contacts SET status='declined',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status=?").bind(item.id,item.status).run();if(changed.meta.changes)await event(db,item.id,user.id,item.status,'declined','Candidate blocked this sender');}
