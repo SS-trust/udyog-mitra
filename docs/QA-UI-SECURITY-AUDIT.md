@@ -24,7 +24,7 @@ See [candidate discovery and resume access terms](candidate-discovery-and-resume
 ## Security findings and production blockers
 
 1. **Resume malware handling:** New uploads now default to pending quarantine; administrators can download a review copy and approve/reject with a recorded note. This is not automated malware scanning. Define and use an approved scanner process before approving any file; add automated scanning when a supported service is selected.
-2. **Resume disclosure consent:** Candidate profile/discovery consent is not blanket consent for an employer to download or contact. Add purpose-specific consent and re-check on every download.
+2. **Resume disclosure consent:** A separate candidate resume-disclosure opt-in is now required before JD discovery. It is distinct from profile/network discovery consent; re-check it on every download. This is not permission for unrelated contact or onward sharing.
 3. **Terms acceptance:** Add immutable, versioned acceptance records scoped to requester, candidate and purpose; do not trust client-side acceptance alone.
 4. **R2 deletion reliability:** Current withdrawal path can revoke DB access while an R2 delete fails. Add durable deletion tombstones/outbox, retries and alerting.
 5. **Storage limits:** Add per-user and platform-level quotas and upload/download throttles.
@@ -55,7 +55,7 @@ See [candidate discovery and resume access terms](candidate-discovery-and-resume
 - [ ] Admin login, session refresh, logout and session revocation.
 - [ ] Role matrix: member cannot call admin APIs; approver/admin scope validated.
 - [ ] Job create/edit/close ownership and search quota.
-- [ ] Candidate creation with/without consent; private/paused/withdrawn discovery behavior.
+- [ ] Candidate creation with/without profile consent and separate resume-disclosure opt-in; private/paused/withdrawn discovery behavior.
 - [ ] JD search using pasted description and structured criteria.
 - [ ] Candidate match explanations and no direct identifiers in result payload.
 - [ ] Terms modal, unchecked acceptance, acceptance persistence and re-acceptance after version change.
