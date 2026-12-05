@@ -53,7 +53,7 @@ if(p==='/api/resume-access/accept'&&m==='POST'){
  if(!await allowed(db,user.id,'applications','view'))return out('Forbidden',403);
  const d=await req.json().catch(()=>null),candidateId=str(d?.candidate_id,80),purpose=str(d?.purpose,250);
  if(d?.accepted!==true||!candidateId||purpose.length<10)return out('Explicit acceptance and a specific opportunity purpose are required');
- const candidate=await db.prepare("SELECT c.id FROM candidates c JOIN candidate_resumes r ON r.candidate_id=c.id AND r.scan_status='approved' WHERE c.id=? AND c.consent_confirmed=1 AND c.consent_withdrawn_at IS NULL AND c.visibility='network' AND c.job_status='seeking'").bind(candidateId).first();
+ const candidate=await db.prepare("SELECT c.id FROM candidates c JOIN candidate_resumes r ON r.candidate_id=c.id AND r.scan_status='approved' WHERE c.id=? AND c.consent_confirmed=1 AND c.resume_disclosure_consent=1 AND c.consent_withdrawn_at IS NULL AND c.visibility='network' AND c.job_status='seeking'").bind(candidateId).first();
  if(!candidate)return out('Candidate is not available for resume disclosure',404);
  const resume=await db.prepare('SELECT candidate_id FROM candidate_resumes WHERE candidate_id=?').bind(candidateId).first();
  if(!resume)return out('Resume not uploaded',404);
