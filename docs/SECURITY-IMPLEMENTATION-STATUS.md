@@ -59,7 +59,7 @@ The current Wrangler configuration declares D1, R2 and a 15-minute Cron Trigger 
 
 ## Deployment reliability update (6 December 2026)
 
-A minimal unauthenticated `GET /api/health` endpoint now returns only `ok` or `unavailable` after a read-only D1 query. It does not expose database identifiers or exception details. The staging workflow polls this endpoint after deploy and fails if the Worker/D1 pair does not become healthy. The merged change passed post-merge CI with 116/117 tests. See [deployment health verification](deployment-health-check.md).
+A minimal unauthenticated `GET /api/health` endpoint now returns only `ok` or `unavailable` after a read-only D1 query. It does not expose database identifiers or exception details. The staging workflow polls this endpoint after deploy and fails if the Worker/D1 pair does not become healthy. The merged change passed post-merge CI with 117/117 tests. See [deployment health verification](deployment-health-check.md).
 
 ## Links
 
@@ -73,4 +73,4 @@ A minimal unauthenticated `GET /api/health` endpoint now returns only `ok` or `u
 
 ## Phase 1 boundaries
 
-Candidate discovery does not require a resume or ClamAV approval. It requires confirmed profile consent, network visibility, seeking status and no withdrawal. Candidate email/mobile are not returned in search; candidate-initiated interest stores them for the poster only after an explicit `share_contact` choice. Notifications are in-app only. The impact report aggregates new opportunity records, not all historical application records or every platform login. All resume download endpoints remain disabled during Phase 1.
+Candidate discovery does not require a resume or ClamAV approval. It requires confirmed profile consent, network visibility, seeking status and no withdrawal. Candidate email/mobile are not returned in search; candidate-initiated interest stores them for the poster only after an explicit `share_contact` choice. Notifications are in-app only. The impact report aggregates new opportunity records and existing legacy application rows using current status; legacy rows lack immutable status-event history and outcome-source verification, and the dashboard does not count every platform login. All resume download endpoints remain disabled during Phase 1.
