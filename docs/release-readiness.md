@@ -24,7 +24,7 @@ The audited main commit `c814cee7ee20ef71ad4763b95a94b3ec96023a3b` includes the 
 - Recruiter-to-candidate invitations with recruiter email and optional application URL; candidate response and poster notifications.
 - Candidate job interest with optional explicit sharing of candidate email/mobile.
 - Block/report and admin moderation endpoints.
-- Append-only opportunity status events and filtered impact reporting, including approved members, opportunity-active members, contributor/requester summaries, industry percentages, monthly trends, invitation funnel/conversion rates, average response/hire timing, outcome-source breakdown and CSV export.
+- Append-only opportunity status events and filtered impact reporting, including approved members, opportunity/application-active members, contributor/requester summaries, combined industry percentages, monthly trends, invitation funnel/conversion rates, average response/hire timing, legacy application status summaries, outcome-source breakdown and CSV export.
 - Security headers, same-origin mutation checks, hashed rate limits, request-size limits and hashed identifier/IP login throttling.
 - Resume quarantine, server-side terms acceptance, per-member/platform quotas and durable deletion retries.
 
@@ -45,7 +45,7 @@ All resume download endpoints are explicitly disabled. Candidate discovery is pr
 - The post-deploy D1-backed smoke check is now implemented; run the staging workflow and record its successful result and deployed SHA.
 - Complete desktop/mobile browser UAT for every role, including direct candidate contact, optional contact sharing, candidate responses, inbox progress updates, block/report, admin moderation and impact reporting.
 - Verify CSRF/Origin/Fetch Metadata behavior, CSP, cookies, session expiry, role/IDOR boundaries, rate limits and error states.
-- Reconcile report metrics against seeded opportunities/events; test filters, date boundaries, CSV output and formula-injection protection. The new report does not yet include historical rows in the legacy applications table or count all platform logins.
+- Reconcile report metrics against seeded opportunities/events; test filters, date boundaries, CSV output and formula-injection protection. The report includes legacy application rows using current statuses, but those rows lack immutable status-event history and outcome-source verification. The dashboard does not count all platform logins.
 - Benchmark Worker CPU, candidate search and reporting queries under concurrent load.
 
 ## Blocking before production
