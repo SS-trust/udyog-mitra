@@ -1,7 +1,7 @@
 # UdyogMitra — release and UAT readiness
 
 Updated: 6 December 2026
-Audited main commit: de1e84de586956f2db439e4ae62ecb9c382792a7
+Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
 
 ## Current scope
 
@@ -14,7 +14,7 @@ Audited main commit: de1e84de586956f2db439e4ae62ecb9c382792a7
 
 ## Repository and CI evidence
 
-The latest main commit is `de1e84de586956f2db439e4ae62ecb9c382792a7` (5 December 2026). GitHub Actions run 47560554034 passed the repository CI workflow. It ran JavaScript syntax checks, package/Wrangler JSON validation, unit/negative/UI contract tests, fresh SQLite migration integrity and tracked-source secret grep. Project documentation reports 92 tests passed.
+The latest main commit is `769efd7eb75238019b546d5228185ac1a0e5b3ae` (5 December 2026). GitHub Actions run 47560967342 passed all CI steps: JavaScript syntax, package/Wrangler JSON validation, 108 unit/negative/UI contract tests, fresh SQLite migration integrity and tracked-source secret grep.
 
 A follow-up branch `security-readiness-2026-12-06-v2` contains the updated status documents and a privacy-test fixture correction. Its latest commit `aca7b229d3c4653f7047a8131426393be941cb0e` passed CI with 106 tests and all migration/syntax/secret checks. PR #1 is open and not merged. This is source/CI evidence only. The current review did not find evidence that this exact commit was deployed to staging, that all migrations were applied to the live staging D1, or that browser UAT passed.
 
