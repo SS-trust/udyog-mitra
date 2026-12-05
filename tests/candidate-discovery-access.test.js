@@ -92,3 +92,10 @@ test('administrator cannot approve a resume unless a trusted scanner returns a c
  assert.match(engagement,/signature_version/);
  assert.match(engagement,/Resume remains quarantined/);
 });
+
+test('administrator can inspect resume storage and deletion queue health',()=>{
+ assert.match(engagement,/api\/admin\/resume-storage-status/);
+ assert.match(engagement,/repeated_deletion_failures/);
+ assert.match(html,/id="resumeStorageStatusBtn"/);
+ assert.match(app,/api\/admin\/resume-storage-status/);
+});
