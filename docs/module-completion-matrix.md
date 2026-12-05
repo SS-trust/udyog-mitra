@@ -1,6 +1,6 @@
 # UdyogMitra module completion matrix
 
-Updated: 5 December 2026  
+Updated: 5 December 2026 (JD discovery and resume-access implementation in progress)  
 Branch: main  
 Last verified automated CI: 80 tests passed on the 22 November code milestone. The repository's latest push is still 22 November 2026; this does not prove current staging deployment or browser acceptance.
 
@@ -14,13 +14,13 @@ Percentages are engineering estimates, not code coverage, security certification
 | Job posting, editing and closure | 94% | 90% | 80% | Browser ownership tests, edge cases |
 | Job search and filters | 95% | 86% | 78% | Quota UX, concurrency tests |
 | Candidate profiles and privacy | 92% | 90% | 75% | Purpose-specific consent, retention/deletion UAT |
-| Candidate discovery / JD search | 45% | 25% | 0% | Existing candidate-to-job match only; JD-to-candidate search and download terms are specified but not implemented |
+| Candidate discovery / JD search | 72% | 70% | 0% | Source/UI added for JD and structured search; CI and deployed browser integration still pending |
 | Matching | 90% | 82% | 65% | Structured-field matching only; resume text extraction not implemented |
 | Applications and referrals | 93% | 88% | 78% | Multi-role browser journey, notification handling |
-| Resume storage and access | 78% | 78% | 55% | Malware scan/quarantine, consented employer disclosure, T&C gate, hard quota, deletion retry |
+| Resume storage and access | 84% | 82% | 55% | Versioned terms gate and manual quarantine review added; actual malware scanner, hard quota, deletion retry and UAT remain |
 | Career support and mentoring | 90% | 85% | 70% | Volunteer journey, notifications, retry refinement |
 | Service impact reporting | 70% | 78% | 55% | Filters, drill-down, verified vs member-reported outcomes |
-| Security and audit | 86% | 80% | 65% | MFA decision, malware gate, CSRF/CSP browser checks, penetration test |
+| Security and audit | 88% | 84% | 65% | Quarantine/manual review and access audit added; actual malware scanner, MFA, browser CSRF/CSP checks and penetration test remain |
 | Deployment and operations | 85% | N/A | 60% | Current deploy confirmation, backup/restore, alerts, production controls |
 
 ## Overall engineering estimate (last measured baseline)
@@ -42,9 +42,13 @@ These are the last measured baseline estimates from the 22 November milestone, n
 - Private R2 resume storage with basic MIME/signature checks; no malware scanning.
 - Searchable member directory, CSV preview and improved UI loading/error states.
 
-## Newly documented requirements — not yet implemented
+## JD discovery and resume-access implementation status
 
-See [Candidate discovery and responsible resume access](candidate-discovery-and-resume-access-terms.md). It specifies JD and structured search, anonymized results, purpose-specific candidate consent, mandatory versioned terms acceptance before download, auditable access, and the Trust contribution clause subject to formal approval.
+Source changes now add POST /api/candidate-discovery/search, versioned purpose-scoped resume terms acceptance, third-party download enforcement, per-IP search/download limits, and an administrator quarantine queue. New uploads default to pending review; third-party downloads are blocked until an administrator records approval. This is a manual quarantine control, not malware scanning. The CI run for the latest source is pending and staging deployment/UAT have not been verified.
+
+## Remaining policy and security decisions
+
+See [Candidate discovery and responsible resume access](candidate-discovery-and-resume-access-terms.md) for full requirements and draft terms. The first source implementation is committed; the contribution formula, legal review, malware scanning and deployed verification remain open.
 
 ## Gates before claiming 98%+
 
