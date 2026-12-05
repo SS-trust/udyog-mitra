@@ -54,8 +54,8 @@ export async function opportunitiesApi(req,db,user,url){
   const row=await db.prepare('SELECT id,candidate_id,sender_id,status FROM opportunity_contacts WHERE id=? AND recipient_user_id=?').bind(block[1],user.id).first();
   if(!row)return fail('Opportunity not found',404);
   await db.prepare('INSERT OR IGNORE INTO opportunity_blocks(candidate_id,blocker_user_id) VALUES(?,?)').bind(row.candidate_id,row.sender_id).run();
-  await db.prepare("UPDATE opportunity_contacts SET status='declined',updated_at=CURRENT_TIMESTAMP WHERE candidate_id=? AND sender_id=? AND status IN ('sent','interested','applied')").bind(row.candidate_id,row.sender_id).run();
-  await event(db,row.id,user.id,row.status,'declined','Candidate blocked this sender');
+  const active=await list(db.prepare("SELECT id,status FROM opportunity_contacts WHERE candidate_id=? AND sender_id=? AND status IN ('sent','interested','applied')").bind(row.candidate_id,row.sender_id));
+  for(const item of active){const changed=await db.prepare("UPDATE opportunity_contacts SET status='declined',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status=?").bind(item.id,item.status).run();if(changed.meta.changes)await event(db,item.id,user.id,item.status,'declined','Candidate blocked this sender');}
   return response({ok:true,message:'Recruiter blocked. Future invitations from this member will be prevented.'});
  }
  if(path==='/api/admin/opportunity-reports'&&method==='GET'){
@@ -69,6 +69,7 @@ export async function opportunitiesApi(req,db,user,url){
   if(!['reviewed','dismissed'].includes(status))return fail('Invalid moderation status');
   const changed=await db.prepare("UPDATE opportunity_reports SET status=?,reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status='open'").bind(status,user.id,moderation[1]).run();
   if(!changed.meta.changes)return fail('Open report not found or already reviewed',404);
+  await db.prepare('INSERT INTO admin_audit_log(id,actor_id,action,target_id,details) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),user.id,'opportunity.report.'+status,moderation[1],'Moderation decision').run();
   return response({ok:true});
  }
  if(path==='/api/opportunities'&&method==='GET'){
@@ -130,7 +131,9 @@ export async function opportunitiesApi(req,db,user,url){
   const allowedNext={sent:['interview','offered','hired','not_selected','closed'],interested:['applied','interview','offered','hired','not_selected','withdrawn','closed'],applied:['interview','offered','hired','not_selected','withdrawn','closed'],interview:['offered','hired','not_selected','withdrawn','closed'],offered:['hired','not_selected','withdrawn','closed'],hired:[],declined:[],not_selected:[],withdrawn:[],closed:[]};
   if(!allowedNext[row.status]?.includes(next))return fail('This status transition is not allowed',409);
   if(next==='hired'&&!source)return fail('Record whether this hire is candidate-reported, recruiter-reported or independently verified');
-  if(next==='hired'&&source==='independently_verified'&&note.length<8)return fail('Add a verification note or evidence reference of at least 8 characters');
+  if(next==='hired'&&source==='candidate_reported'&&!actorIsRecipient)return fail('Only the candidate representative can report a candidate-reported hire',403);
+  if(next==='hired'&&source==='recruiter_reported'&&!actorIsSender&&!actorIsPoster)return fail('Only the recruiter or job poster can report a recruiter-reported hire',403);
+  if(next==='hired'&&source==='independently_verified'&&(!await allowed(db,user.id,'users','modify')||note.length<8))return fail('Administrator verification and an evidence note of at least 8 characters are required',403);
   const changed=await db.prepare('UPDATE opportunity_contacts SET status=?,updated_at=CURRENT_TIMESTAMP,outcome_source=CASE WHEN ?=\'hired\' THEN ? ELSE outcome_source END,outcome_note=CASE WHEN ?=\'hired\' THEN ? ELSE outcome_note END WHERE id=? AND status=?').bind(next,next,source||null,next,note,statusRoute[1],row.status).run();
   if(!changed.meta.changes)return fail('Opportunity was updated. Refresh and try again.',409);
   await event(db,row.id,user.id,row.status,next,note,next==='hired'?source:null);
