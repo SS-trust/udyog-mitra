@@ -30,9 +30,12 @@ const rateRules=[
  ['/api/jobs','POST','job-create',20,3600],
  ['/api/candidates','POST','candidate-create',20,3600],
  ['/api/applications','POST','application-submit',30,3600],
- ['/api/mentorship-requests','POST','mentorship-create',10,3600]
+ ['/api/mentorship-requests','POST','mentorship-create',10,3600],
+ ['/api/candidate-discovery/search','POST','candidate-discovery-search',30,3600],
+ ['/api/resume-access/accept','POST','resume-terms-accept',30,3600]
 ];
 let rule=rateRules.find(x=>x[0]===url.pathname&&x[1]===req.method);
+if(!rule&&req.method==='GET'&&/^\\/api\\/candidates\\/[^/]+\\/resume$/.test(url.pathname))rule=['resume-download','GET','resume-download',20,3600];
 if(!rule&&req.method==='POST'&&/^\/api\/candidates\/[^/]+\/resume$/.test(url.pathname))rule=['resume-upload','POST','resume-upload',8,3600];
 if(!rule&&!['GET','HEAD','OPTIONS'].includes(req.method)&&url.pathname.startsWith('/api/admin/'))rule=['admin-mutations',req.method,'admin-mutations',60,60];
 if(rule){const limit=await rateLimit(db,rule[2],ip,rule[3],rule[4]);if(!limit.allowed)return response({error:'Too many requests. Please wait before trying again.',retry_after_seconds:Math.max(1,limit.resetAt-Math.floor(Date.now()/1000))},429)}
