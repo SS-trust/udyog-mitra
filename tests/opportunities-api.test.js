@@ -88,7 +88,7 @@ test('poster cannot use candidate recruiter-block control on a candidate-interes
 
 test('impact report executes every opportunity and legacy application query with matching bindings',async()=>{
  const calls=[];
- const db={calls,prepare(sql){return{sql,bind(...args){assert.equal((sql.match(/\?/g)||[]).length,args.length,'SQL bind count mismatch: '+sql);return{async first(){calls.push(sql);return{}},async all(){calls.push(sql);return{results:[]}},async run(){calls.push(sql);return{meta:{changes:1}}}}}}}};
+ const db={calls,prepare(sql){const stmt={async first(){calls.push(sql);return{}},async all(){calls.push(sql);return{results:[]}},async run(){calls.push(sql);return{meta:{changes:1}}}};return{...stmt,bind(...args){assert.equal((sql.match(/\\?/g)||[]).length,args.length,'SQL bind count mismatch: '+sql);return stmt}}}}
  const url=new URL('https://example.test/api/impact/report?from=2026-01-01&to=2026-12-31');
  const response=await opportunitiesApi(new Request(url),db,{id:'admin-1'},url);
  const result=await read(response);
