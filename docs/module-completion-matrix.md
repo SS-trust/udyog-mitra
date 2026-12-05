@@ -2,7 +2,7 @@
 
 Updated: 6 December 2026
 Repository: SS-trust/udyog-mitra
-Audited main commit: de1e84de586956f2db439e4ae62ecb9c382792a7
+Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
 
 > Completion percentages are engineering estimates, not code coverage, UAT pass rates, security certification or deployment proof. The last measured aggregate baseline remains 90% backend, 86% frontend and 70% integration (22 November). The 5 December source changes have not yet been independently re-scored in staging; do not present a new 98% figure.
 
@@ -28,7 +28,7 @@ The module estimates above are a planning view derived from source review, not a
 
 ## Current repository verification
 
-- Main branch at audited commit `de1e84de586956f2db439e4ae62ecb9c382792a7`.
+- Main branch at audited commit `769efd7eb75238019b546d5228185ac1a0e5b3ae`. Latest CI run 47560967342 passed all steps with 108 tests, fresh SQLite migration integrity, syntax/JSON validation and tracked-source secret grep.
 - Latest CI run 47560554034 passed on 5 December 2026. The workflow ran JS syntax checks, package/Wrangler JSON validation, npm tests, fresh SQLite migration integrity and tracked-source secret grep. Project docs report 92 tests passed.
 - No open PRs and only main branch existed at audit time.
 - A follow-up branch `security-readiness-2026-12-06-v2` passed 106 tests and all CI steps at commit `aca7b229d3c4653f7047a8131426393be941cb0e`; this includes the privacy test-fixture correction and documentation refresh. The update is not yet merged.\n- CI success does not establish staging deployment, browser UAT, malware scanning, backup/restore, penetration testing or production readiness.
