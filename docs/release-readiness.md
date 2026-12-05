@@ -25,7 +25,7 @@ Last recorded CI milestone: 80 tests passed on the 22 November code milestone. T
 ## Candidate discovery and resume terms
 
 The requested JD-to-candidate search and terms-before-download flow is documented in [candidate discovery and resume access terms](candidate-discovery-and-resume-access-terms.md). Required implementation includes:
-- Search by pasted JD or structured requirements.
+- Search by pasted JD or structured requirements (source/UI added; verify after CI and staging deploy).
 - Only active, opted-in candidates; anonymized results with no direct identifiers.
 - Explainable matching and bounded/rate-limited input.
 - Candidate-specific, purpose-specific resume disclosure authorization.
@@ -44,7 +44,8 @@ The requested JD-to-candidate search and terms-before-download flow is documente
 ## Blocking before production
 
 - Malware scanning or quarantine/manual-review gate; no unreviewed resume may be downloaded.
-- Purpose-specific candidate consent and mandatory terms acceptance for resume disclosure.
+- Purpose-specific candidate consent and mandatory terms acceptance for resume disclosure (server-side gate added; staging verification pending).
+- New uploads are quarantined pending administrator review; actual malware scanning is still required.
 - Durable R2 deletion retry, storage quota, retention schedule and privacy/grievance process.
 - Trust-approved contribution formula and terms, reviewed by qualified Indian legal/tax/charitable-trust advisers.
 - Admin MFA decision, verified account recovery/delivery and abuse monitoring.
