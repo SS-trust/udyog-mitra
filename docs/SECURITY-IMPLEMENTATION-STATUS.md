@@ -9,7 +9,7 @@ Audited commit: `de1e84de586956f2db439e4ae62ecb9c382792a7`
 
 This is a source and GitHub Actions review, not a live environment assessment. The audited main commit has one successful CI workflow run (run 47560554034, 5 December 2026). The job completed syntax checks, package/Wrangler JSON validation, `npm test`, fresh SQLite migration integrity, and the repository's tracked-source secret grep. The project documentation reports 92 tests passed. No open pull requests were present. Only the `main` branch was present at audit time.
 
-No staging deployment run, live health check, browser UAT, backup/restore drill, scanner service health, or independent penetration test was evidenced by this review. Do not infer these from the successful CI run.
+A follow-up documentation/test branch, `security-readiness-2026-12-06`, also passed CI at commit `aca7b229d3c4653f7047a8131426393be941cb0e`: 106 tests passed, fresh SQLite migration integrity passed, syntax/JSON checks passed and the tracked-source secret grep passed. This branch adds the current status register and fixes a D1 mock in the privacy-withdrawal test. It is not merged to main. No staging deployment run, live health check, browser UAT, backup/restore drill, scanner service health, or independent penetration test was evidenced by this review. Do not infer these from the successful CI run.
 
 ## Implemented in source (deployment and runtime verification pending)
 
