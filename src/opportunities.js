@@ -74,7 +74,7 @@ export async function opportunitiesApi(req,db,user,url){
  }
  if(path==='/api/opportunities'&&method==='GET'){
   if(!await allowed(db,user.id,'applications','view'))return fail('Forbidden',403);
-  const inbox=await list(db.prepare("SELECT o.id,o.job_id,o.source,o.company,o.role_title,o.message,o.contact_email,o.application_url,o.industry,o.location,o.status,o.created_at,o.responded_at,u.full_name sender_name FROM opportunity_contacts o JOIN users u ON u.id=o.sender_id WHERE o.recipient_user_id=? ORDER BY o.created_at DESC LIMIT 150").bind(user.id));
+  const inbox=await list(db.prepare("SELECT o.id,o.job_id,o.source,o.company,o.role_title,o.message,o.contact_email,o.application_url,o.candidate_contact_email,o.candidate_contact_mobile,o.industry,o.location,o.status,o.created_at,o.responded_at,u.full_name sender_name FROM opportunity_contacts o JOIN users u ON u.id=o.sender_id WHERE o.recipient_user_id=? ORDER BY o.created_at DESC LIMIT 150").bind(user.id));
   const sent=await list(db.prepare("SELECT o.id,o.job_id,o.source,o.company,o.role_title,o.status,o.created_at,o.responded_at,u.full_name candidate_representative FROM opportunity_contacts o JOIN users u ON u.id=o.recipient_user_id WHERE o.sender_id=? ORDER BY o.created_at DESC LIMIT 150").bind(user.id));
   await db.prepare("UPDATE opportunity_contacts SET viewed_at=CURRENT_TIMESTAMP WHERE recipient_user_id=? AND viewed_at IS NULL").bind(user.id).run();
   await db.prepare("UPDATE in_app_notifications SET read_at=CURRENT_TIMESTAMP WHERE user_id=? AND read_at IS NULL").bind(user.id).run();
@@ -104,15 +104,17 @@ export async function opportunitiesApi(req,db,user,url){
   if(!await allowed(db,user.id,'applications','create'))return fail('Forbidden',403);
   const d=await req.json().catch(()=>null),candidateId=clean(d?.candidate_id,80),jobId=clean(d?.job_id,80),note=clean(d?.message,1000);
   if(!candidateId||!jobId)return fail('Choose a candidate profile and job');
-  const candidate=await db.prepare("SELECT id,created_by,visibility,job_status,consent_confirmed,consent_withdrawn_at FROM candidates WHERE id=? AND created_by=?").bind(candidateId,user.id).first();
+  const candidate=await db.prepare("SELECT id,created_by,mobile,email,visibility,job_status,consent_confirmed,consent_withdrawn_at FROM candidates WHERE id=? AND created_by=?").bind(candidateId,user.id).first();
   if(!candidate||candidate.job_status!=='seeking'||candidate.consent_confirmed!==1||candidate.consent_withdrawn_at)return fail('Choose your active candidate profile with current consent',404);
+  const shareContact=d?.share_contact===true;
+  if(shareContact&&!candidate.email&&!candidate.mobile)return fail('The candidate profile has no contact details to share',400);
   const job=await db.prepare("SELECT id,poster_id,company,title,category,location,contact_email,application_url FROM jobs WHERE id=? AND posting_status='open' AND (apply_by IS NULL OR apply_by>=date('now'))").bind(jobId).first();
   if(!job)return fail('Job is not currently open',404);
   if(job.poster_id===user.id)return fail('You cannot express interest in your own job');
   const poster=await db.prepare("SELECT status FROM users WHERE id=?").bind(job.poster_id).first();if(!poster||poster.status!=='approved')return fail('Job poster is unavailable',404);
   const id=crypto.randomUUID();
   try{
-   await db.prepare("INSERT INTO opportunity_contacts(id,job_id,candidate_id,sender_id,recipient_user_id,source,company,role_title,message,contact_email,application_url,industry,location,status) VALUES(?,?,?,?,?,'candidate_interest',?,?,?,?,?,?,?,'interested')").bind(id,job.id,candidateId,user.id,job.poster_id,job.company,job.title,note,job.contact_email||'',job.application_url||null,job.category||'general',job.location||'').run();
+   await db.prepare("INSERT INTO opportunity_contacts(id,job_id,candidate_id,sender_id,recipient_user_id,source,company,role_title,message,contact_email,application_url,industry,location,candidate_contact_email,candidate_contact_mobile,status) VALUES(?,?,?,?,?,'candidate_interest',?,?,?,?,?,?,?,?,?,'interested')").bind(id,job.id,candidateId,user.id,job.poster_id,job.company,job.title,note,job.contact_email||'',job.application_url||null,job.category||'general',job.location||'',shareContact?candidate.email:null,shareContact?candidate.mobile:null).run();
   }catch(error){if(/UNIQUE constraint/i.test(String(error?.message||error)))return fail('You have already shown interest in this job',409);throw error}
   await event(db,id,user.id,null,'interested','Candidate expressed interest');
   await notify(db,job.poster_id,id,'candidate_interest','A candidate is interested in your job',job.title+' · '+job.company);
