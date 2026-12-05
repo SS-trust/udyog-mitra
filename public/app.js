@@ -88,6 +88,7 @@ function renderImpactReport(report){
  section('Opportunity source',report.source_breakdown,x=>[x.source,x.opportunities,x.applications||0,x.candidates]);
  const industryMap=new Map();for(const x of report.industries||[]){industryMap.set(x.industry,{industry:x.industry,opportunities:Number(x.opportunities||0),applications:0,hires:Number(x.reported_hires||0)})}for(const x of report.legacy?.industries||[]){const item=industryMap.get(x.industry)||{industry:x.industry,opportunities:0,applications:0,hires:0};item.applications=Number(x.applications||0);item.hires+=Number(x.hires||0);industryMap.set(x.industry,item)}const industryRows=[...industryMap.values()],allRecords=Math.max(1,industryRows.reduce((sum,x)=>sum+x.opportunities+x.applications,0));section('Industry distribution (opportunities + existing applications)',industryRows,x=>[x.industry,x.opportunities,x.applications,x.hires,((x.opportunities+x.applications)/allRecords*100).toFixed(1)+'%']);
  section('Location distribution',report.locations,x=>[x.location,x.opportunities,x.candidates]);
+ section('Legacy application locations',report.legacy?.locations,x=>[x.location,x.applications,x.candidates]);
  section('Top community contributors',report.contributors,x=>[x.member,x.candidates_referred,x.opportunities,x.reported_hires||0]);
  section('Referral requests',report.requesters,x=>[x.member,x.referral_requests,x.candidates_requested]);
  section('Monthly trend',report.by_month,x=>[x.period,x.opportunities,x.candidates,x.reported_hires||0]);
