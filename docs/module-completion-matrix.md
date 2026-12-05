@@ -2,7 +2,7 @@
 
 Updated: 5 December 2026 (JD discovery and resume-access implementation in progress)  
 Branch: main  
-Last verified automated CI: 80 tests passed on the 22 November code milestone. The repository's latest push is still 22 November 2026; this does not prove current staging deployment or browser acceptance.
+Latest verified CI: 87 tests passed; JavaScript syntax, package/Wrangler JSON, fresh D1 migration integrity and secret scan passed. This does not prove staging deployment or browser acceptance.
 
 Percentages are engineering estimates, not code coverage, security certification or UAT pass rates. Do not inflate them to meet a target. Integration remains below implementation until deployed staging flows are exercised.
 
@@ -44,7 +44,7 @@ These are the last measured baseline estimates from the 22 November milestone, n
 
 ## JD discovery and resume-access implementation status
 
-Source changes now add POST /api/candidate-discovery/search, separate candidate resume-disclosure opt-in, versioned purpose-scoped resume terms acceptance, third-party download enforcement, per-IP search/download limits, and an administrator quarantine queue. New uploads default to pending review; third-party downloads are blocked until an administrator records approval. This is a manual quarantine control, not malware scanning. The CI run for the latest source is pending and staging deployment/UAT have not been verified.
+Source changes now add POST /api/candidate-discovery/search, separate candidate resume-disclosure opt-in, versioned purpose-scoped resume terms acceptance, third-party download enforcement, per-IP search/download limits, and an administrator quarantine queue. New uploads default to pending review; third-party downloads are blocked until an administrator records approval. This is a manual quarantine control, not malware scanning. The source commit with these features passed 87 CI tests and fresh-migration checks. Staging deployment/UAT have not been verified.
 
 ## Remaining policy and security decisions
 
