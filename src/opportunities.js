@@ -75,9 +75,9 @@ export async function opportunitiesApi(req,db,user,url){
  }
  if(path==='/api/opportunities'&&method==='GET'){
   if(!await allowed(db,user.id,'applications','view'))return fail('Forbidden',403);
-  const inbox=await list(db.prepare("SELECT o.id,o.job_id,o.source,o.company,o.role_title,o.message,o.contact_email,o.application_url,o.candidate_contact_email,o.candidate_contact_mobile,o.industry,o.location,o.status,o.created_at,o.responded_at,u.full_name sender_name FROM opportunity_contacts o JOIN users u ON u.id=o.sender_id WHERE o.recipient_user_id=? ORDER BY o.created_at DESC LIMIT 150").bind(user.id));
+  const inbox=await list(db.prepare("SELECT o.id,o.job_id,o.source,o.company,o.role_title,o.message,o.contact_email,o.application_url,o.candidate_contact_email,o.candidate_contact_mobile,o.industry,o.location,o.status,o.created_at,o.responded_at,o.viewed_at,u.full_name sender_name FROM opportunity_contacts o JOIN users u ON u.id=o.sender_id WHERE o.recipient_user_id=? ORDER BY o.created_at DESC LIMIT 150").bind(user.id));
   const sent=await list(db.prepare("SELECT o.id,o.job_id,o.source,o.company,o.role_title,o.status,o.created_at,o.responded_at,u.full_name candidate_representative FROM opportunity_contacts o JOIN users u ON u.id=o.recipient_user_id WHERE o.sender_id=? ORDER BY o.created_at DESC LIMIT 150").bind(user.id));
-  await db.prepare("UPDATE opportunity_contacts SET viewed_at=CURRENT_TIMESTAMP WHERE recipient_user_id=? AND viewed_at IS NULL").bind(user.id).run();
+  for(const item of inbox){if(!item.viewed_at)await db.prepare('UPDATE opportunity_contacts SET viewed_at=CURRENT_TIMESTAMP WHERE id=? AND recipient_user_id=? AND viewed_at IS NULL').bind(item.id,user.id).run();}
   await db.prepare("UPDATE in_app_notifications SET read_at=CURRENT_TIMESTAMP WHERE user_id=? AND read_at IS NULL").bind(user.id).run();
   return response({inbox,sent});
  }
