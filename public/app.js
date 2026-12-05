@@ -69,7 +69,7 @@ $('#viewOpportunityInbox').onclick=()=>loadOpportunityInbox('#opportunityInbox',
 $('#viewMyOpportunities').onclick=()=>loadOpportunityInbox('#myOpportunityResults',true);
 $('#viewImpact').onclick=()=>withButton('#viewImpact','Loading impact…',async()=>{const v=await api('/api/impact');renderImpact('#impactResults',v.counts,v.note)});
 function renderImpactReport(report){
- const target=$('#impactReportResults');target.replaceChildren();const summary=report.summary||{};const tiles=[['Opportunities',summary.opportunities],['Approved members',summary.approved_members],['Members active in opportunities',summary.active_members],['Opportunities viewed',summary.viewed_opportunities],['Unique candidates',summary.unique_candidates],['Active referrers',summary.active_referrers],['Recruiter invitations',summary.recruiter_invitations],['Referral requests / candidate interest',summary.referral_requests],['Contacted',summary.contacted],['Interested',summary.interested],['Applications',summary.applied],['Interviews',summary.interviews],['Offers',summary.offers],['Reported hires',summary.reported_hires]];
+ const target=$('#impactReportResults');target.replaceChildren();const summary=report.summary||{};const tiles=[['Opportunities',summary.opportunities],['Approved members',summary.approved_members],['Members active in opportunities',summary.active_members],['Members active in applications',report.legacy_active_members],['Opportunities viewed',summary.viewed_opportunities],['Unique candidates',summary.unique_candidates],['Unique candidates across both flows',summary.all_unique_candidates],['Legacy applications',summary.legacy_applications],['Legacy hires (unverified)',summary.legacy_hires],['All recorded hires',summary.all_recorded_hires],['Active referrers',summary.active_referrers],['Recruiter invitations',summary.recruiter_invitations],['Referral requests / candidate interest',summary.referral_requests],['Contacted',summary.contacted],['Interested',summary.interested],['Applications',summary.applied],['Interviews',summary.interviews],['Offers',summary.offers],['Reported hires',summary.reported_hires]];
  const grid=document.createElement('div');grid.className='impact-grid';for(const [label,value] of tiles){const card=document.createElement('article');card.className='impact-card';const n=document.createElement('strong');n.textContent=String(value||0);const l=document.createElement('span');l.textContent=label;card.append(n,l);grid.append(card)}target.append(grid);
  const section=(title,rows,format)=>{const h=document.createElement('h4');h.textContent=title;target.append(h);if(!rows?.length){const p=document.createElement('p');p.textContent='No data for this period.';target.append(p);return}const table=document.createElement('table');table.className='member-table';const body=document.createElement('tbody');for(const row of rows){const tr=document.createElement('tr');const values=format(row);for(const value of values){const td=document.createElement('td');td.textContent=String(value??0);tr.append(td)}body.append(tr)}table.append(body);target.append(table)};
  section('Recruiter invitation funnel',[
@@ -91,6 +91,10 @@ function renderImpactReport(report){
  section('Top community contributors',report.contributors,x=>[x.member,x.candidates_referred,x.opportunities,x.reported_hires||0]);
  section('Referral requests',report.requesters,x=>[x.member,x.referral_requests,x.candidates_requested]);
  section('Monthly trend',report.by_month,x=>[x.period,x.opportunities,x.candidates,x.reported_hires||0]);
+ section('Legacy application statuses',report.legacy?.status,x=>[x.status,x.applications]);
+ section('Legacy application industries',report.legacy?.industries,x=>[x.industry,x.applications,x.candidates,x.hires||0]);
+ section('Legacy application contributors',report.legacy?.contributors,x=>[x.member,x.candidates_referred,x.applications,x.hires||0]);
+ section('Legacy application monthly trend',report.legacy?.by_month,x=>[x.period,x.applications,x.candidates,x.hires||0]);
  section('Hire outcome integrity',report.outcome_integrity,x=>[x.source,x.hires]);
  const note=document.createElement('p');note.className='impact-note';note.textContent=report.note;target.append(note);
 }
@@ -142,7 +146,7 @@ $('#resumeReviewBtn').onclick=async()=>{
    const info=document.createElement('p');info.textContent='Uploaded by '+item.uploaded_by+' on '+new Date(item.uploaded_at).toLocaleString()+' · Pending security review';card.append(info);
    const disabled=document.createElement('p');disabled.textContent='Phase 1: resume review downloads and approvals are disabled. ClamAV scanning will be enabled only in Phase 2.';card.append(disabled);
    const note=document.createElement('textarea');note.maxLength=500;note.placeholder='Reason for rejecting this quarantined upload';note.setAttribute('aria-label','Resume review note');card.append(note);
-   for(const status of ['approved','rejected']){
+   for(const status of ['rejected']){
     const action=document.createElement('button');action.type='button';action.className='button button-outline';action.textContent='Reject and block';action.onclick=async()=>{
      if(note.value.trim().length<8){showError('Enter a review note of at least 8 characters.');return}
      
