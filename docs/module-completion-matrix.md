@@ -22,16 +22,16 @@ Audited main commit: c814cee7ee20ef71ad4763b95a94b3ec96023a3b
 | Career support and mentoring | 90% | 85% | 70% | Core journeys in source; volunteer notifications/retry and role-based UAT remain |
 | Service impact reporting | 85% | 80% | 55% | Date/industry/location/source/status/job filters, monthly breakdown, contributors/requesters, outcome-source grouping and CSV export in source; reconciliation, CSV/browser UAT and staging verification remain |
 | Security and audit | 90% | 85% | 60% | Headers, origin checks, hashed rate limits, consent/audit, quarantine and immutable opportunity events in source; MFA, recovery, scanner, browser validation, backups, alerting and penetration test remain |
-| Deployment and operations | 85% | N/A | 50% | Manual staging workflow and migration/backup runbooks exist; latest deployment, smoke checks, restore drill and operational alerting not evidenced |
+| Deployment and operations | 85% | N/A | 50% | Manual staging workflow now includes a D1-backed post-deploy smoke check; live deployment, restore drill and operational alerting remain unverified |
 
 The module estimates above are a planning view derived from source review, not a fresh independent measurement. Integration percentages remain deliberately lower because the audited main commit has not been proven deployed and exercised in staging.
 
 ## Current repository verification
 
-- Main branch at audited commit `769efd7eb75238019b546d5228185ac1a0e5b3ae`. Latest CI run 47560967342 passed all steps with 110 tests, fresh SQLite migration integrity, syntax/JSON validation and tracked-source secret grep.
-- Latest main CI run 47561629728 passed on 5 December 2026 for commit 11f48d91064bb8cbe52ac2acd81f75a7f2ee5b95: 110 tests passed; JavaScript syntax, package/Wrangler JSON, fresh SQLite migration integrity and tracked-source secret grep all passed.
-- PR #2 containing the security/readiness documentation was merged into main at commit 11f48d91064bb8cbe52ac2acd81f75a7f2ee5b95. PR #1 was superseded and closed without merge.
-- A follow-up branch `security-readiness-2026-12-06-v2` passed 106 tests and all CI steps at commit `aca7b229d3c4653f7047a8131426393be941cb0e`; this includes the privacy test-fixture correction and documentation refresh. The update is not yet merged.\n- CI success does not establish staging deployment, browser UAT, malware scanning, backup/restore, penetration testing or production readiness.
+- Main branch at audited commit `c814cee7ee20ef71ad4763b95a94b3ec96023a3b`; PR #3 merged the health endpoint and staging smoke-check automation.
+- Post-merge CI run 47562164443 passed 116/116 tests, JavaScript syntax, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret checks.
+- The D1-backed `/api/health` endpoint and post-deploy staging poll are included in main. The staging workflow has not yet been run against the live staging environment.
+- CI success does not establish browser UAT, malware scanning, backup/restore, penetration testing or production readiness.
 
 ## Important current feature status
 
