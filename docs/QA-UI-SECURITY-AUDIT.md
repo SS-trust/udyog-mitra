@@ -29,7 +29,7 @@ See [candidate discovery and resume access terms](candidate-discovery-and-resume
 4. **R2 deletion reliability:** Durable deletion queue, scheduled retry with exponential backoff and repeated-failure logs are now in source. Verify the Cron Trigger, D1 queue and R2 delete behavior in staging; configure an operational alert on repeated failures.
 5. **Storage limits:** Source enforces 8 MiB per member and 8 GiB platform resume quotas by default, plus upload/download throttles. Confirm quota settings against the Trust's actual Cloudflare plan and storage budget.
 6. **CSRF/CSP:** Browser-test same-site, cross-site, missing-Origin and non-browser requests; validate CSP on HTML, JS, CSS, API and resume responses.
-7. **Account protection:** Decide admin MFA; tune identifier-based login lockout to reduce account-lockout abuse; complete recovery delivery.
+7. **Account protection:** Decide admin MFA; login lockout now stores hashed identifier/IP pairs to avoid raw PII and global identifier-only lockouts; still verify abuse thresholds and distributed-IP behavior; complete recovery delivery.
 8. **Privacy and governance:** Approve privacy notice, purposes, retention, grievance process, data deletion, breach response and Trust contribution terms with qualified Indian counsel.
 9. **Operations:** D1/R2 backup and restore, alerting, incident response owner and log review remain to be evidenced.
 10. **Independent security testing:** Complete authenticated role/IDOR tests, penetration testing and load/concurrency tests before production.
