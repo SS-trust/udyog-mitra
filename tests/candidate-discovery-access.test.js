@@ -84,3 +84,11 @@ test('replacement resumes always return to pending quarantine and storage quotas
  assert.match(resumes,/RESUME_PLATFORM_QUOTA_BYTES/);
  assert.match(worker,/resume-review-download/);
 });
+
+test('administrator cannot approve a resume unless a trusted scanner returns a clean signed-contract result',()=>{
+ assert.match(engagement,/env\?\.RESUME_SCANNER/);
+ assert.match(engagement,/Automated malware scanning is not configured/);
+ assert.match(engagement,/scan\?\.status!=='clean'/);
+ assert.match(engagement,/signature_version/);
+ assert.match(engagement,/Resume remains quarantined/);
+});
