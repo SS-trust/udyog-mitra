@@ -21,6 +21,9 @@ flowchart TB
   M --> D
   R --> D
   R --> S[(Private R2 bucket)]
+  R --> Q[(D1 deletion outbox)]
+  Q -->|15-minute retry trigger| W
+  E -->|approval requires clean scan| X[Isolated resume scanner service]
   W --> L[Audit log tables]
   G[GitHub repository + Actions] -->|reviewed source| W
 ```
@@ -32,7 +35,7 @@ flowchart TB
 4. Each route checks feature permissions and resource ownership on the server. Hiding a menu item is not an authorization control.
 5. Jobs are searched and ranked only from open, non-expired community postings. Search quota is 50 keyword searches per member per UTC day.
 6. Candidate matches are indicative, explainable keyword/skill, location and experience scores; they are not guarantees of eligibility.
-7. Resume objects are private R2 objects. Access is restricted to the candidate owner or the poster of a job to which that candidate has applied.
+7. Resume objects are private R2 objects. New uploads are quarantined. Third-party disclosure requires explicit candidate opt-in, requester-specific versioned terms acceptance and a clean result from the isolated `RESUME_SCANNER` service binding. Per-member/platform quotas are enforced. Failed R2 deletions are persisted in D1 and retried by a 15-minute scheduled Worker trigger. Without a configured scanner service, resume approval fails closed.
 
 ## Domain modules
 | Module | Responsibility |
@@ -46,7 +49,7 @@ flowchart TB
 | `src/matching.js` | candidate-to-job relevance scoring |
 | `src/application-workflow.js` | allowed application status transitions |
 | `src/engagement.js` | opt-in discovery, mentors, guidance and impact |
-| `src/resumes.js` | private R2 resume upload/download |
+| `src/resumes.js` | private R2 resume upload/download, quota enforcement and deletion queueing |
 
 ## Reusable foundation patterns
 The supplied `varadatechworks/app-skeleton` was reviewed. UdyogMitra adopts its small, explicit state-machine approach for application lifecycle and its deny-by-default authorization and security review principles. The skeleton is a reference library, not a drop-in framework; Node-specific adapters are not imported into the Cloudflare Worker. Confirm repository ownership/licensing before redistributing skeleton-derived material outside the organization.
