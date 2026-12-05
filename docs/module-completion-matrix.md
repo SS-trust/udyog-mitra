@@ -2,7 +2,7 @@
 
 Updated: 6 December 2026
 Repository: SS-trust/udyog-mitra
-Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
+Audited main commit: de1e84de586956f2db439e4ae62ecb9c382792a7
 
 > Completion percentages are engineering estimates, not code coverage, UAT pass rates, security certification or deployment proof. The last measured aggregate baseline remains 90% backend, 86% frontend and 70% integration (22 November). The 5 December source changes have not yet been independently re-scored in staging; do not present a new 98% figure.
 
@@ -24,20 +24,20 @@ Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
 | Security and audit | 90% | 85% | 60% | Headers, origin checks, hashed rate limits, consent/audit, quarantine and immutable opportunity events in source; MFA, recovery, scanner, browser validation, backups, alerting and penetration test remain |
 | Deployment and operations | 85% | N/A | 50% | Manual staging workflow and migration/backup runbooks exist; latest deployment, smoke checks, restore drill and operational alerting not evidenced |
 
-The module estimates above are a planning view derived from source review, not a fresh independent measurement. Integration percentages remain deliberately lower because the audited main commit has not been proven deployed and exercised in staging.
+The module estimates above are a planning view derived from source review, not a fresh independent measurement. The 22 November aggregate figures remain a historical baseline; they are not current completion claims. Integration percentages remain deliberately lower because the audited main commit has not been proven deployed and exercised in staging.
 
 ## Current repository verification
 
-- Main branch at audited commit `769efd7eb75238019b546d5228185ac1a0e5b3ae`. Latest CI run 47560967342 passed all steps with 108 tests, fresh SQLite migration integrity, syntax/JSON validation and tracked-source secret grep.
-- Latest CI run 47560554034 passed on 5 December 2026. The workflow ran JS syntax checks, package/Wrangler JSON validation, npm tests, fresh SQLite migration integrity and tracked-source secret grep. Project docs report 92 tests passed.
-- No open PRs and only main branch existed at audit time.
-- A follow-up branch `security-readiness-2026-12-06-v2` passed 106 tests and all CI steps at commit `aca7b229d3c4653f7047a8131426393be941cb0e`; this includes the privacy test-fixture correction and documentation refresh. The update is not yet merged.\n- CI success does not establish staging deployment, browser UAT, malware scanning, backup/restore, penetration testing or production readiness.
+- Main branch at audited commit `de1e84de586956f2db439e4ae62ecb9c382792a7`.
+- Latest CI run 47560967342 passed on 5 December 2026 for main commit `769efd7eb75238019b546d5228185ac1a0e5b3ae`: 108 tests passed; JavaScript syntax, package/Wrangler JSON, fresh SQLite migration integrity and tracked-source secret grep all passed.
+- PR #1 is open on the `security-readiness-2026-12-06` branch and is being rebased against the latest main before merge.
+- CI success does not establish staging deployment, browser UAT, malware scanning, backup/restore, penetration testing or production readiness.
 
 ## Important current feature status
 
 ### Direct candidate contact and reporting
 
-The Phase 1 direct-contact flow is now implemented in source: recruiter invitations carry recruiter contact email and optional application URL; candidates can respond interested/declined; candidate job interest notifies the poster; candidate contact details are shared only when the candidate explicitly chooses; block/report and administrator moderation endpoints exist. Opportunity status changes are recorded in an append-only event table. The reporting endpoint supports date and business filters, contributor/requester lists, monthly trends, outcome source breakdown and CSV export.
+The Phase 1 direct-contact flow is now implemented in source: recruiter invitations carry recruiter contact email and optional application URL; candidates can respond interested/declined; candidate job interest notifies the poster; candidate contact details are shared only when the candidate explicitly chooses; block/report and administrator moderation endpoints exist. Opportunity status changes are recorded in an append-only event table. The reporting endpoint supports month/quarter/year or custom dates, industry/location/source/status/job filters, approved-member and opportunity-active-member counts, contributor/requester lists, industry percentages, monthly trends, recruiter invitation funnel/conversion rates, average response/hire timing, outcome-source breakdown and CSV export. It reports new opportunity records; historical legacy application records are not yet reconciled into this report.
 
 The specification is in [candidate contact and impact reporting](candidate-contact-and-impact-reporting.md). This is not yet staging-verified. The report endpoint's aggregate metrics must be reconciled against seeded event histories and checked for role scoping before the feature is called complete.
 

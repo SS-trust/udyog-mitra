@@ -1,7 +1,7 @@
 # UdyogMitra — release and UAT readiness
 
 Updated: 6 December 2026
-Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
+Audited main commit: `769efd7eb75238019b546d5228185ac1a0e5b3ae`
 
 ## Current scope
 
@@ -14,9 +14,9 @@ Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
 
 ## Repository and CI evidence
 
-The latest main commit is `769efd7eb75238019b546d5228185ac1a0e5b3ae` (5 December 2026). GitHub Actions run 47560967342 passed all CI steps: JavaScript syntax, package/Wrangler JSON validation, 108 unit/negative/UI contract tests, fresh SQLite migration integrity and tracked-source secret grep.
+The latest main commit is `769efd7eb75238019b546d5228185ac1a0e5b3ae` (5 December 2026). GitHub Actions run 47560967342 passed 108 tests, JavaScript syntax checks, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret grep.
 
-The documentation refresh is on a separate branch based on this audited main commit and is not yet merged. This is source/CI evidence only. The current review did not find evidence that this exact commit was deployed to staging, that all migrations were applied to the live staging D1, or that browser UAT passed.
+PR #1 (`security-readiness-2026-12-06`) is being rebased against this main commit to bring the updated documentation forward. Source/CI evidence does not prove staging deployment, live D1 migration application or browser UAT.
 
 ## Implemented in source; staging verification pending
 
@@ -26,9 +26,13 @@ The documentation refresh is on a separate branch based on this audited main com
 - Recruiter-to-candidate invitations with recruiter email and optional application URL; candidate response and poster notifications.
 - Candidate job interest with optional explicit sharing of candidate email/mobile.
 - Block/report and admin moderation endpoints.
-- Append-only opportunity status events and date/industry/location/source/status/job-filtered impact reporting, including contributor/requester summaries, monthly trends, outcome source breakdown and CSV export.
+- Append-only opportunity status events and date/industry/location/source/status/job-filtered impact reporting, including approved members, members active in opportunities, contributor/requester summaries, industry percentages, monthly trends, invitation funnel/conversion rates, response/hire timing, outcome-source breakdown and CSV export.
 - Security headers, same-origin mutation checks, hashed rate limits, request-size limits and hashed identifier/IP login throttling.
 - Resume quarantine, server-side terms acceptance, per-member/platform quotas and durable deletion retries.
+
+## Phase 1 resume policy
+
+All resume download endpoints are explicitly disabled. Candidate discovery is profile-based and does not require a scanner-approved resume. Resume approvals remain fail-closed. ClamAV is Phase 2 and must be provisioned and tested before downloads are enabled.
 
 ## Blocking before enabling real resume downloads
 
