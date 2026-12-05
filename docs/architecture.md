@@ -11,19 +11,21 @@ flowchart TB
   W --> I[Identity & sessions<br/>accounts.js / security.js]
   W --> J[Jobs & applications<br/>jobs.js / job-search.js]
   W --> C[Candidate matching<br/>matching.js]
-  W --> E[Mentoring & impact<br/>engagement.js]
+  W --> E[Mentoring & profile discovery<br/>engagement.js]
+  W --> O[Opportunity contact & reporting<br/>opportunities.js]
   W --> R[Private resume service<br/>resumes.js]
   W --> M[Administration<br/>admin.js]
   I --> D[(Independent D1)]
   J --> D
   C --> D
   E --> D
+  O --> D
   M --> D
   R --> D
   R --> S[(Private R2 bucket)]
   R --> Q[(D1 deletion outbox)]
   Q -->|15-minute retry trigger| W
-  E -->|approval requires clean scan| X[Isolated resume scanner service]
+  R -->|Phase 2 only; approvals fail closed until provisioned| X[Isolated resume scanner service]
   W --> L[Audit log tables]
   G[GitHub repository + Actions] -->|reviewed source| W
 ```
@@ -34,8 +36,9 @@ flowchart TB
 3. Worker hashes the session token and resolves the approved member from D1.
 4. Each route checks feature permissions and resource ownership on the server. Hiding a menu item is not an authorization control.
 5. Jobs are searched and ranked only from open, non-expired community postings. Search quota is 50 keyword searches per member per UTC day.
-6. Candidate matches are indicative, explainable keyword/skill, location and experience scores; they are not guarantees of eligibility.
-7. Resume objects are private R2 objects. New uploads are quarantined. Third-party disclosure requires explicit candidate opt-in, requester-specific versioned terms acceptance and a clean result from the isolated `RESUME_SCANNER` service binding. Per-member/platform quotas are enforced. Failed R2 deletions are persisted in D1 and retried by a 15-minute scheduled Worker trigger. Without a configured scanner service, resume approval fails closed.
+6. Candidate matches are indicative, explainable keyword/skill, location and experience scores; they are not guarantees of eligibility. Discovery requires active profile consent, network visibility and seeking status; it does not require a resume or scanner approval.
+7. Recruiter invitations and candidate-initiated interest are stored in `opportunity_contacts`; in-app notifications and immutable status events are written to D1. Candidate email/mobile are shared with a job poster only after explicit opt-in. Candidates can decline, report or block recruiter invitations.
+8. Resume objects remain private R2 objects. All resume download endpoints are disabled during Phase 1. New uploads are quarantined; resume approval fails closed until the isolated `RESUME_SCANNER` service is provisioned in Phase 2. Failed R2 deletions are persisted in D1 and retried by a 15-minute scheduled Worker trigger.
 
 ## Domain modules
 | Module | Responsibility |
@@ -48,7 +51,8 @@ flowchart TB
 | `src/job-search.js` | weighted keyword ranking, related terms and filters |
 | `src/matching.js` | candidate-to-job relevance scoring |
 | `src/application-workflow.js` | allowed application status transitions |
-| `src/engagement.js` | opt-in discovery, mentors, guidance and impact |
+| `src/engagement.js` | opt-in candidate discovery, mentors and guidance |
+| `src/opportunities.js` | recruiter invitations, candidate interest, notifications, status events, reports and impact dashboard |
 | `src/resumes.js` | private R2 resume upload/download, quota enforcement and deletion queueing |
 
 ## Reusable foundation patterns
@@ -56,3 +60,8 @@ The supplied `varadatechworks/app-skeleton` was reviewed. UdyogMitra adopts its 
 
 ## Deployment topology
 See [deployment diagram and runbook](deployment-runbook.md). Cloudflare Worker, D1 and R2 are separate resources from SST Seva. GitHub Actions validates source and migrations; CI success is not proof of browser/UAT or production readiness.
+
+
+## Impact-report data boundary
+
+`GET /api/impact/report` combines opportunity records with existing `applications` rows. New opportunity status transitions have immutable event history and outcome-source classification. Legacy application rows are aggregated by current status only; they do not yet have equivalent immutable stage history or outcome verification. Member activity counts are opportunity/application participation counts, not all platform logins.
