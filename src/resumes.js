@@ -19,14 +19,24 @@ if(withdrawal&&req.method==='POST'){
  if(resume?.r2_key&&env.RESUMES){try{await env.RESUMES.delete(resume.r2_key)}catch(error){console.error('Candidate resume cleanup failed after consent withdrawal',{candidateId,message:String(error?.message||error).slice(0,200)})}}
  return response({ok:true,message:'Candidate profile anonymized, resume access revoked, referral and mentoring notes cleared, and open guidance requests cancelled. Application status history is retained for audit.'});
 }
+const adminReview=url.pathname.match(/^\\/api\\/admin\\/resumes\\/([^/]+)\\/review-download$/);
+if(adminReview&&req.method==='GET'){
+ if(!await allowed(db,user.id,'users','view'))return fail('Forbidden',403);
+ const row=await db.prepare('SELECT r2_key,media_type,scan_status FROM candidate_resumes WHERE candidate_id=?').bind(adminReview[1]).first();
+ if(!row)return fail('Resume not found',404);
+ const obj=await env.RESUMES.get(row.r2_key);if(!obj)return fail('Resume unavailable',404);
+ await db.prepare('INSERT INTO admin_audit_log(id,actor_id,action,target_id,details) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),user.id,'resume.quarantine.review.download',adminReview[1],'Administrator review copy; not an employer download').run();
+ return secureResponse(new Response(obj.body,{headers:{'Content-Type':row.media_type,'Content-Disposition':'attachment; filename="quarantine-review.'+(row.media_type==='application/pdf'?'pdf':'docx')+'"','X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store','Pragma':'no-cache'}}));
+}
 const m=url.pathname.match(/^\/api\/candidates\/([^/]+)\/resume$/);if(!m)return null;const candidateId=m[1];if(!env.RESUMES)return fail('Private resume storage not configured',503);
 const candidate=await db.prepare('SELECT id,created_by FROM candidates WHERE id=?').bind(candidateId).first();if(!candidate)return fail('Candidate not found',404);
 if(req.method==='POST'){if(!await allowed(db,user.id,'applications','create'))return fail('Forbidden',403);if(candidate.created_by!==user.id)return fail('Forbidden',403);if(!candidate.consent_confirmed||candidate.consent_withdrawn_at)return fail('Active candidate consent is required before uploading a resume',403);const form=await req.formData().catch(()=>null),file=form?.get('resume');if(!file||typeof file.arrayBuffer!=='function')return fail('Resume file required');if(file.size>2*1024*1024||file.size<10)return fail('Resume must be between 10 bytes and 2MB');const isPdf=file.type==='application/pdf',isDocx=file.type==='application/vnd.openxmlformats-officedocument.wordprocessingml.document';if(!isPdf&&!isDocx)return fail('Only PDF and DOCX are allowed');const bytes=await file.arrayBuffer(),sig=new Uint8Array(bytes.slice(0,4));if(isPdf&&!(sig[0]===37&&sig[1]===80&&sig[2]===68&&sig[3]===70)||isDocx&&!(sig[0]===80&&sig[1]===75))return fail('File content does not match declared format');const key='candidates/'+candidateId+'/'+crypto.randomUUID()+(isPdf?'.pdf':'.docx');await env.RESUMES.put(key,bytes,{httpMetadata:{contentType:file.type}});const old=await db.prepare('SELECT r2_key FROM candidate_resumes WHERE candidate_id=?').bind(candidateId).first();try{await db.prepare('INSERT INTO candidate_resumes(candidate_id,r2_key,media_type,byte_size,uploaded_by) VALUES(?,?,?,?,?) ON CONFLICT(candidate_id) DO UPDATE SET r2_key=excluded.r2_key,media_type=excluded.media_type,byte_size=excluded.byte_size,uploaded_by=excluded.uploaded_by,uploaded_at=CURRENT_TIMESTAMP').bind(candidateId,key,file.type,file.size,user.id).run()}catch(e){await env.RESUMES.delete(key);throw e}if(old?.r2_key)await env.RESUMES.delete(old.r2_key);await db.prepare('INSERT INTO admin_audit_log(id,actor_id,action,target_id,details) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),user.id,'resume.upload',candidateId,'Resume uploaded to private R2 storage').run();return response({ok:true},201)}
 if(req.method==='GET'){
  if(!await allowed(db,user.id,'applications','view'))return fail('Forbidden',403);
- const row=await db.prepare('SELECT r2_key,media_type FROM candidate_resumes WHERE candidate_id=?').bind(candidateId).first();
+ const row=await db.prepare('SELECT r2_key,media_type,scan_status FROM candidate_resumes WHERE candidate_id=?').bind(candidateId).first();
  if(!row)return fail('Resume not uploaded',404);
  if(candidate.created_by!==user.id){
+  if(row.scan_status!=='approved')return fail('Resume is quarantined pending security review',403);
   const active=await db.prepare("SELECT id FROM candidates WHERE id=? AND consent_confirmed=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking'").bind(candidateId).first();
   if(!active)return fail('Candidate consent or discovery access is no longer active',403);
   const purpose=String(url.searchParams.get('purpose')||'').trim().slice(0,250);
