@@ -1,67 +1,66 @@
 # UdyogMitra — release and UAT readiness
 
-Updated: 5 December 2026
+Updated: 6 December 2026
+Audited main commit: de1e84de586956f2db439e4ae62ecb9c382792a7
 
 ## Current scope
 
 - Closed community, approved-member access.
-- Community-posted jobs only; external job board APIs remain deferred.
-- Deterministic keyword ranking and candidate-to-job matching using structured profile fields.
-- Candidate consent, applications/referrals, private resume storage, mentoring and member administration.
-- JD/structured-requirement candidate discovery and responsible resume access have initial source/UI implementation. PDF/DOCX JD parsing and deployed verification remain outstanding.
+- Community-posted jobs; external job-board APIs remain deferred.
+- Structured candidate/job matching and JD-based profile discovery.
+- Candidate privacy and consent, direct recruiter invitations, candidate interest/decline, optional contact sharing, notifications, block/report and status history.
+- Private resume storage with quarantine, versioned access terms and deletion queue.
+- Mentoring, member administration and service-impact reporting with date and business filters plus CSV export.
 
-## Implemented source baseline
+## Repository and CI evidence
 
-- Responsive member workspace and role-gated administration navigation; server APIs remain authoritative.
-- Server-side feature/permission checks for jobs, candidates, applications and employment support.
-- Application lifecycle transition validation; owner-authorized job and candidate editing.
-- Candidate consent metadata and withdrawal/anonymization flow.
-- Private R2 resume storage, 2 MB upload cap and basic MIME/signature checks.
-- Security headers, same-origin mutation checks, hashed-IP rate limiting, hashed identifier+IP login lockout and request-size checks.
-- Architecture, database schema, deployment, maintenance, UAT and security documentation.
+The latest main commit is `de1e84de586956f2db439e4ae62ecb9c382792a7` (5 December 2026). GitHub Actions run 47560554034 passed the repository CI workflow. It ran JavaScript syntax checks, package/Wrangler JSON validation, unit/negative/UI contract tests, fresh SQLite migration integrity and tracked-source secret grep. Project documentation reports 92 tests passed.
 
-Latest verified CI: 92 tests passed, including syntax, unit/negative/UI contract checks, fresh D1 migration integrity and secret scanning. This does not prove staging deployment, malware safety, browser UAT or penetration-test completion.
+There are no open PRs and only the main branch was listed at audit time. This is source/CI evidence only. The current review did not find evidence that this exact commit was deployed to staging, that all migrations were applied to the live staging D1, or that browser UAT passed.
 
-## Recent security migrations
+## Implemented in source; staging verification pending
 
-- `0012_resume_deletion_queue.sql`: durable R2 deletion retry queue.
-- `0013_login_throttle_privacy.sql`: hashed identifier/IP login throttling to avoid raw identifier storage and account-wide lockout.
+- Server-side role/permission checks and ownership validation.
+- Candidate consent, withdrawal and privacy preferences.
+- Candidate discovery based on active network discovery consent; results withhold names, contact details and resume URLs.
+- Recruiter-to-candidate invitations with recruiter email and optional application URL; candidate response and poster notifications.
+- Candidate job interest with optional explicit sharing of candidate email/mobile.
+- Block/report and admin moderation endpoints.
+- Append-only opportunity status events and date/industry/location/source/status/job-filtered impact reporting, including contributor/requester summaries, monthly trends, outcome source breakdown and CSV export.
+- Security headers, same-origin mutation checks, hashed rate limits, request-size limits and hashed identifier/IP login throttling.
+- Resume quarantine, server-side terms acceptance, per-member/platform quotas and durable deletion retries.
 
-## Candidate discovery and resume terms
+## Blocking before enabling real resume downloads
 
-The requested JD-to-candidate search and terms-before-download flow is documented in [candidate discovery and resume access terms](candidate-discovery-and-resume-access-terms.md). Required implementation includes:
-- Search by typed/pasted JD, plain-text .txt/.md upload or structured requirements (source/UI added; PDF/DOCX JD extraction and staging verification remain).
-- Only active, opted-in candidates; anonymized results with no direct identifiers.
-- Explainable matching and bounded/rate-limited input.
-- Separate candidate resume-disclosure opt-in, plus requester-specific purpose/terms acceptance.
-- Mandatory server-enforced, versioned terms acceptance before each applicable download.
-- Download and acceptance audit trail, immediate consent revocation and durable R2 deletion retries.
-- Trust contribution clause only after formal percentage/calculation approval and legal review.
+- Isolated ClamAV scanner host/adapter and Cloudflare `RESUME_SCANNER` binding are not provisioned. Approval must remain fail-closed. Do not manually approve resumes.
+- Verify EICAR, infected, malformed, too-large, scanner-timeout and scanner-unavailable cases.
+- Verify consent withdrawal between discovery and download, terms-version changes, requester/purpose scoping and deletion retries.
 
 ## Blocking before customer UAT
 
-- Deploy latest main to isolated staging with dedicated D1/private R2; apply every migration.
-- Complete browser/device UAT for all roles and all critical negative tests.
-- Verify role boundaries, IDOR, CSRF, CSP, session expiry, search limits and file access.
-- Test Worker CPU and concurrent search/load behavior.
-- Confirm no UI errors, inaccessible controls or mobile overflow.
-
-## Domain preparation
-
-The registered `udyog-mitra.in` domain is intentionally not connected to the application yet. Follow [domain cutover checklist](domain-cutover-checklist.md) only after staging acceptance and production resource provisioning. Do not point the apex or `www` hostname at staging.
+- Deploy audited main to isolated staging and record the exact deployed SHA.
+- Confirm every D1 migration is applied and the R2 bucket is private.
+- Add a post-deploy smoke test to the manual staging workflow.
+- Complete desktop/mobile browser UAT for every role, including direct candidate contact, optional contact sharing, candidate responses, block/report, admin moderation and impact reporting.
+- Verify CSRF/Origin/Fetch Metadata behavior, CSP, cookies, session expiry, role/IDOR boundaries, rate limits and error states.
+- Reconcile report metrics against known seeded opportunities/events; test filters, date boundaries, CSV output and formula-injection protection.
+- Benchmark Worker CPU, candidate search and reporting queries under concurrent load.
 
 ## Blocking before production
 
-- New uploads are quarantined; approval now fails closed unless the isolated `RESUME_SCANNER` service binding returns a clean result with engine and signature version. Deploy and test that scanner Worker before enabling resume approvals.
-- Purpose-specific candidate consent and mandatory terms acceptance for resume disclosure (server-side gate added; staging verification pending).
-- New uploads are quarantined pending administrator review; actual malware scanning is still required.
-- Durable R2 deletion outbox with a 15-minute scheduled retry, exponential backoff and repeated-failure logs; per-member 8 MiB and platform 8 GiB default resume quotas are enforced in source. Verify scheduled execution and alerting in staging. Retention schedule and privacy/grievance process still need approval.
-- Trust-approved contribution formula and terms, reviewed by qualified Indian legal/tax/charitable-trust advisers.
-- Admin MFA decision, verified account recovery/delivery and abuse monitoring.
-- D1/R2 backup-restore drills, operational alerts, incident response owner and independent security testing.
-- Production hostname, secrets and resource IDs only after staging sign-off.
+- Admin MFA and secure password recovery with an approved verified delivery provider.
+- Approved privacy notice, data purposes, retention/deletion schedule, grievance and breach response.
+- D1/R2 backup and restore drill, monitoring and operational alerts, including scanner and deletion queue failures.
+- Independent authenticated security assessment and penetration testing; close all critical/high findings.
 - Product owner, security owner and UAT sign-off.
 
-## Status
+## Deployment policy
 
-This is a development/UAT preparation milestone. Documentation does not constitute feature implementation, successful deployment, security certification or production approval. Do not advertise the new JD search or terms gate as available until its backend, UI, migrations and negative tests are merged and deployed.
+- Do not use SST Seva D1, R2 or login resources.
+- No paid AI, SMS or analytics services without explicit approval.
+- Do not connect the production hostname to staging.
+- Documentation and CI are not deployment proof or security certification.
+
+## Current status
+
+This is a development and staging-preparation milestone, not production approval. See [module completion matrix](module-completion-matrix.md), [security implementation status](SECURITY-IMPLEMENTATION-STATUS.md), [UI/security audit](QA-UI-SECURITY-AUDIT.md) and [ClamAV deployment decision](clamav-scanner-deployment.md).
