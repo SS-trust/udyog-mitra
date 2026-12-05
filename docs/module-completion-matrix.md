@@ -44,7 +44,7 @@ These are the last measured baseline estimates from the 22 November milestone, n
 
 ## JD discovery and resume-access implementation status
 
-Source changes now add POST /api/candidate-discovery/search, versioned purpose-scoped resume terms acceptance, third-party download enforcement, per-IP search/download limits, and an administrator quarantine queue. New uploads default to pending review; third-party downloads are blocked until an administrator records approval. This is a manual quarantine control, not malware scanning. The CI run for the latest source is pending and staging deployment/UAT have not been verified.
+Source changes now add POST /api/candidate-discovery/search, separate candidate resume-disclosure opt-in, versioned purpose-scoped resume terms acceptance, third-party download enforcement, per-IP search/download limits, and an administrator quarantine queue. New uploads default to pending review; third-party downloads are blocked until an administrator records approval. This is a manual quarantine control, not malware scanning. The CI run for the latest source is pending and staging deployment/UAT have not been verified.
 
 ## Remaining policy and security decisions
 
