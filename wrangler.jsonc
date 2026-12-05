@@ -2,6 +2,7 @@
   "name": "udyog-mitra",
   "main": "src/worker.js",
   "compatibility_date": "2026-09-01",
+  "triggers": { "crons": ["*/15 * * * *"] },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
