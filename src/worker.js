@@ -49,6 +49,10 @@ const rateRules=[
  ['/api/resume-access/accept','POST','resume-terms-accept',30,3600]
 ];
 let rule=rateRules.find(x=>x[0]===url.pathname&&x[1]===req.method);
+if(!rule&&req.method==='POST'&&/^\/api\/opportunities\/[^/]+\/respond$/.test(url.pathname))rule=['opportunity-response','POST','opportunity-response',30,3600];
+if(!rule&&req.method==='POST'&&/^\/api\/opportunities\/[^/]+\/report$/.test(url.pathname))rule=['opportunity-report','POST','opportunity-report',5,3600];
+if(!rule&&req.method==='POST'&&/^\/api\/opportunities\/[^/]+\/block$/.test(url.pathname))rule=['opportunity-block','POST','opportunity-block',20,3600];
+if(!rule&&req.method==='PATCH'&&/^\/api\/opportunities\/[^/]+\/status$/.test(url.pathname))rule=['opportunity-status','PATCH','opportunity-status',60,3600];
 if(!rule&&req.method==='GET'&&url.pathname.startsWith('/api/candidates/')&&url.pathname.endsWith('/resume'))rule=['resume-download','GET','resume-download',20,3600];
 if(!rule&&req.method==='GET'&&url.pathname.startsWith('/api/admin/resumes/')&&url.pathname.endsWith('/review-download'))rule=['resume-review-download','GET','resume-review-download',20,3600];
 if(!rule&&req.method==='POST'&&/^\/api\/candidates\/[^/]+\/resume$/.test(url.pathname))rule=['resume-upload','POST','resume-upload',8,3600];
