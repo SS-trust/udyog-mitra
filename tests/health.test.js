@@ -21,8 +21,9 @@ test('health endpoint fails closed when D1 is unavailable',async()=>{
  const env={DB:{prepare(){return{async first(){throw new Error('private database detail')}}}}};
  const result=await worker.fetch(request(),env);
  assert.equal(result.status,503);
- assert.deepEqual(await result.json(),{status:'unavailable'});
- assert.doesNotMatch(await result.clone().text(),/private database detail/);
+ const body=await result.text();
+ assert.deepEqual(JSON.parse(body),{status:'unavailable'});
+ assert.doesNotMatch(body,/private database detail/);
 });
 
 test('health endpoint does not claim ready when database binding is missing',async()=>{
