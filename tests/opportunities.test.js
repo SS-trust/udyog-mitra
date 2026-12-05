@@ -53,13 +53,17 @@ test('impact reporting supports date, industry, location, contributors, outcomes
  assert.match(api,/COUNT\(DISTINCT candidate_id\) unique_candidates/);
  assert.match(api,/GROUP BY industry/);
  assert.match(api,/candidates_referred/);
- assert.match(api,/outcome_integrity/);\n assert.match(api,/active_members/);
+ assert.match(api,/outcome_integrity/);
+ assert.match(api,/active_members/);
  assert.match(api,/text\/csv/);
 });
 
 test('job posters can explicitly publish a recruiter email and application URL',()=>{
  assert.match(migration,/ALTER TABLE jobs ADD COLUMN contact_email/);
- assert.match(migration,/ALTER TABLE jobs ADD COLUMN application_url/);\n assert.match(migration,/candidate_contact_email TEXT/);\n assert.match(migration,/candidate_contact_mobile TEXT/);\n assert.match(migration,/COALESCE\(job_id,''\),sender_id,source,company,role_title/);
+ assert.match(migration,/ALTER TABLE jobs ADD COLUMN application_url/);
+ assert.match(migration,/candidate_contact_email TEXT/);
+ assert.match(migration,/candidate_contact_mobile TEXT/);
+ assert.match(migration,/COALESCE\(job_id,''\),sender_id,source,company,role_title/);
  assert.match(jobs,/contact_email/);
  assert.match(jobs,/application_url/);
  assert.match(html,/name="contact_email"/);
