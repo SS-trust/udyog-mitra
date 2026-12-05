@@ -20,7 +20,7 @@ Updated: 5 December 2026
 - Security headers, same-origin mutation checks, hashed-IP rate limiting and request-size checks.
 - Architecture, database schema, deployment, maintenance, UAT and security documentation.
 
-Last recorded CI milestone: 80 tests passed on the 22 November code milestone. This does not prove the current staging deployment, malware safety, browser UAT or penetration-test completion.
+Latest verified CI: 87 tests passed, including syntax, unit/negative/UI contract checks, fresh D1 migration integrity and secret scanning. This does not prove staging deployment, malware safety, browser UAT or penetration-test completion.
 
 ## Candidate discovery and resume terms
 
