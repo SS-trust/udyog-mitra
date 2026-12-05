@@ -17,7 +17,11 @@ The 22 November source milestone included:
 
 Latest verified automated CI passed 92 tests, JavaScript syntax, package/Wrangler JSON, fresh SQLite migration integrity and secret scanning. This is not a penetration test or browser UAT.
 
-## New requirement specification (not yet implemented)
+## Candidate contact and reporting implementation update (6 December 2026)
+
+The direct recruiter invitation, candidate interest/decline, optional candidate contact sharing, in-app notifications, block/report, administrator moderation, append-only status events and impact reporting endpoints are now present in source. The opportunity API has initial automated tests. Staging/browser UAT, report reconciliation and role/abuse edge-case verification remain outstanding. See [candidate contact and impact reporting](candidate-contact-and-impact-reporting.md) and [security implementation status](SECURITY-IMPLEMENTATION-STATUS.md).
+
+## New requirement specification (implemented in source; verification pending)
 
 See [candidate discovery and resume access terms](candidate-discovery-and-resume-access-terms.md). The requested flow is JD text or structured requirements → opted-in anonymized candidates → deliberate resume download → mandatory terms acceptance → authenticated download and audit. The Trust contribution/profit-sharing clause must remain a draft until management approves the financial formula and counsel reviews it.
 
