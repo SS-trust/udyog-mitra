@@ -22,6 +22,11 @@ Updated: 5 December 2026
 
 Latest verified CI: 92 tests passed, including syntax, unit/negative/UI contract checks, fresh D1 migration integrity and secret scanning. This does not prove staging deployment, malware safety, browser UAT or penetration-test completion.
 
+## Recent security migrations
+
+- `0012_resume_deletion_queue.sql`: durable R2 deletion retry queue.
+- `0013_login_throttle_privacy.sql`: hashed identifier/IP login throttling to avoid raw identifier storage and account-wide lockout.
+
 ## Candidate discovery and resume terms
 
 The requested JD-to-candidate search and terms-before-download flow is documented in [candidate discovery and resume access terms](candidate-discovery-and-resume-access-terms.md). Required implementation includes:
