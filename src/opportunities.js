@@ -148,7 +148,7 @@ export async function opportunitiesApi(req,db,user,url){
   if(!await allowed(db,user.id,'users','view'))return fail('Administrator access required',403);
   const from=clean(url.searchParams.get('from'),10)||'2000-01-01',to=clean(url.searchParams.get('to'),10)||'2999-12-31',industry=clean(url.searchParams.get('industry'),80),location=clean(url.searchParams.get('location'),150),source=clean(url.searchParams.get('source'),40),status=clean(url.searchParams.get('status'),30),jobId=clean(url.searchParams.get('job_id'),80);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)return fail('Enter a valid date range');
-  if(source&&!['recruiter_invited','candidate_interest'].includes(source))return fail('Invalid source filter');
+  if(source&&!['recruiter_invited','candidate_interest','legacy_application'].includes(source))return fail('Invalid source filter');
   if(status&&!stages.includes(status))return fail('Invalid status filter');
   const filter="date(o.created_at) BETWEEN date(?) AND date(?) AND (?='' OR o.industry=?) AND (?='' OR o.location LIKE ?) AND (?='' OR o.source=?) AND (?='' OR o.status=?) AND (?='' OR o.job_id=?)";
   const args=[from,to,industry,industry,location,'%'+location+'%',source,source,status,status,jobId,jobId];
@@ -180,7 +180,7 @@ export async function opportunitiesApi(req,db,user,url){
   if(Number(legacySummary?.applications||0)>0)sourceBreakdown.push({source:'legacy_application',opportunities:0,candidates:Number(legacySummary.unique_candidates||0),applications:Number(legacySummary.applications||0)});
   const outcome=await list(db.prepare(`SELECT COALESCE(outcome_source,'not_recorded') source,COUNT(*) hires FROM opportunity_contacts o WHERE ${filter} AND status='hired' GROUP BY outcome_source`).bind(...args));
   if(url.searchParams.get('format')==='csv'){
-   const rows=[['Period from',from],['Period to',to],[],['Source','Opportunities','Candidates'],...sourceBreakdown.map(x=>[x.source,x.opportunities,x.candidates]),[],['Industry','Opportunities','Candidates','Reported hires'],...industries.map(x=>[x.industry,x.opportunities,x.candidates,x.reported_hires||0]),[],['Contributor','Candidates referred','Opportunities','Reported hires'],...contributors.map(x=>[x.member,x.candidates_referred,x.opportunities,x.reported_hires||0])];
+   const rows=[['Period from',from],['Period to',to],['Legacy applications',legacySummary?.applications||0],['Legacy hires (unverified source)',legacySummary?.hires||0],[],['Source','Opportunities','Candidates'],...sourceBreakdown.map(x=>[x.source,x.opportunities,x.candidates]),[],['Industry','Opportunities','Candidates','Reported hires'],...industries.map(x=>[x.industry,x.opportunities,x.candidates,x.reported_hires||0]),[],['Contributor','Candidates referred','Opportunities','Reported hires'],...contributors.map(x=>[x.member,x.candidates_referred,x.opportunities,x.reported_hires||0])];
    const csv=rows.map(row=>row.map(v=>{const s=String(v??'');return '"'+(/^[=+@-]/.test(s)?"'":"")+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
    return new Response(csv,{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="udyogmitra-impact-report.csv"','Cache-Control':'no-store'}});
   }
