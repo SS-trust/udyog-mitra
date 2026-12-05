@@ -9,6 +9,7 @@ const worker=read('src/worker.js');
 const html=read('public/index.html');
 const app=read('public/app.js');
 const migration=read('db/migrations/0009_resume_access_terms.sql');
+const quarantineMigration=read('db/migrations/0010_resume_quarantine.sql');
 
 test('JD search is authenticated, bounded and limited to active opted-in candidates',()=>{
  assert.match(engagement,/\/api\/candidate-discovery\/search/);
@@ -44,4 +45,15 @@ test('UI exposes JD search and requires explicit terms acceptance before request
  assert.match(app,/api\/candidate-discovery\/search/);
  assert.match(app,/api\/resume-access\/accept/);
  assert.match(html,/I have read and agree to the terms/);
+});
+
+test('new resumes are quarantined until administrator review',()=>{
+ assert.match(quarantineMigration,/scan_status TEXT NOT NULL DEFAULT 'pending'/);
+ assert.match(engagement,/api\\/admin\\/resume-review/);
+ assert.match(engagement,/scan_status='pending'/);
+ assert.match(engagement,/resume\.scan\.'\+status/);
+ assert.match(resumes,/Resume is quarantined pending security review/);
+ assert.match(resumes,/resume\.quarantine\.review\.download/);
+ assert.match(html,/id="resumeReviewBtn"/);
+ assert.match(app,/api\/admin\/resume-review/);
 });
