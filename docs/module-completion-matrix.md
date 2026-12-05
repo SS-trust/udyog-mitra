@@ -31,7 +31,7 @@ The module estimates above are a planning view derived from source review, not a
 - Main branch at audited commit `de1e84de586956f2db439e4ae62ecb9c382792a7`.
 - Latest CI run 47560554034 passed on 5 December 2026. The workflow ran JS syntax checks, package/Wrangler JSON validation, npm tests, fresh SQLite migration integrity and tracked-source secret grep. Project docs report 92 tests passed.
 - No open PRs and only main branch existed at audit time.
-- CI success does not establish staging deployment, browser UAT, malware scanning, backup/restore, penetration testing or production readiness.
+- A follow-up branch `security-readiness-2026-12-06` passed 106 tests and all CI steps at commit `aca7b229d3c4653f7047a8131426393be941cb0e`; this includes the privacy test-fixture correction and documentation refresh. The branch is not yet merged.\n- CI success does not establish staging deployment, browser UAT, malware scanning, backup/restore, penetration testing or production readiness.
 
 ## Important current feature status
 
