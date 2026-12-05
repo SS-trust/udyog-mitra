@@ -16,7 +16,7 @@ Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
 
 The latest main commit is `769efd7eb75238019b546d5228185ac1a0e5b3ae` (5 December 2026). GitHub Actions run 47560967342 passed all CI steps: JavaScript syntax, package/Wrangler JSON validation, 108 unit/negative/UI contract tests, fresh SQLite migration integrity and tracked-source secret grep.
 
-A follow-up branch `security-readiness-2026-12-06-v2` contains the updated status documents and a privacy-test fixture correction. Its latest commit `aca7b229d3c4653f7047a8131426393be941cb0e` passed CI with 106 tests and all migration/syntax/secret checks. PR #1 is open and not merged. This is source/CI evidence only. The current review did not find evidence that this exact commit was deployed to staging, that all migrations were applied to the live staging D1, or that browser UAT passed.
+The documentation refresh is on a separate branch based on this audited main commit and is not yet merged. This is source/CI evidence only. The current review did not find evidence that this exact commit was deployed to staging, that all migrations were applied to the live staging D1, or that browser UAT passed.
 
 ## Implemented in source; staging verification pending
 
