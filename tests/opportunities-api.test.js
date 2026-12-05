@@ -10,7 +10,7 @@ function fakeDb({candidate,job,opportunity,blocked=null}={}){
    if(sql.includes('role_permissions'))return {allowed:1};
    if(sql.includes('SELECT c.id,c.created_by FROM candidates')||sql.includes('SELECT id,created_by,mobile,email,visibility,job_status'))return candidate||null;
    if(sql.includes('SELECT 1 FROM opportunity_blocks'))return blocked;
-   if(sql.includes('SELECT id,sender_id,candidate_id,recipient_user_id,status FROM opportunity_contacts'))return opportunity||null;
+   if(sql.includes('SELECT id,sender_id,candidate_id,recipient_user_id,status FROM opportunity_contacts')||sql.includes('SELECT id,job_id,candidate_id,sender_id,recipient_user_id,source,status FROM opportunity_contacts')||sql.includes('SELECT id,candidate_id,sender_id,source,status FROM opportunity_contacts'))return opportunity||null;
    if(sql.includes('SELECT id FROM candidates c'))return candidate?{id:candidate.id}:null;
    if(sql.includes('SELECT id,poster_id,company,title,category,location,contact_email,application_url FROM jobs'))return job||null;
    if(sql.includes('SELECT status FROM users'))return {status:'approved'};
@@ -67,4 +67,21 @@ test('candidate can explicitly share contact details when expressing job interes
  const insert=db.calls.find(x=>x.sql.includes('INSERT INTO opportunity_contacts'));
  assert.equal(insert.args.at(-2),'candidate@example.com');
  assert.equal(insert.args.at(-1),'9876543210');
+});
+
+test('candidate representative can report a hire from a recruiter invitation',async()=>{
+ const db=fakeDb({opportunity:{id:'opp-1',job_id:null,candidate_id:'candidate-1',sender_id:'recruiter-1',recipient_user_id:'candidate-owner',source:'recruiter_invited',status:'offered'}});
+ const req=new Request('https://example.test/api/opportunities/opp-1/status',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'hired',outcome_source:'candidate_reported',note:'Candidate confirmed the offer was accepted.'})});
+ const response=await opportunitiesApi(req,db,{id:'candidate-owner'},new URL(req.url));
+ const result=await read(response);
+ assert.equal(result.status,200);
+ assert.ok(db.calls.some(x=>x.sql.includes('INSERT INTO opportunity_events')));
+});
+
+test('poster cannot use candidate recruiter-block control on a candidate-interest record',async()=>{
+ const db=fakeDb({opportunity:{id:'opp-1',candidate_id:'candidate-1',sender_id:'candidate-owner',recipient_user_id:'poster-1',source:'candidate_interest',status:'interested'}});
+ const response=await opportunitiesApi(request('/api/opportunities/opp-1/block',{}),db,{id:'poster-1'},new URL('https://example.test/api/opportunities/opp-1/block'));
+ const result=await read(response);
+ assert.equal(result.status,403);
+ assert.equal(db.calls.length,0);
 });
