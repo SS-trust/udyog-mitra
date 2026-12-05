@@ -35,4 +35,4 @@
 
 ## Verified source status
 
-Latest main CI commit: `c814cee7ee20ef71ad4763b95a94b3ec96023a3b`; workflow run `47562164443` passed 116 tests, syntax/JSON checks, fresh SQLite migration validation and secret scanning. This does not prove staging deployment, browser UAT or production readiness. The staging workflow is manual (`workflow_dispatch`); the current session has not triggered it.
+Latest main CI commit: `63d57d672c7f362aa72d6ac4f03f3df8b36536d3`; workflow run `47562822752` passed 117 tests, syntax/JSON checks, fresh SQLite migration validation and secret scanning. This does not prove staging deployment, browser UAT or production readiness. The staging workflow is manual (`workflow_dispatch`); the current session has not triggered it.
