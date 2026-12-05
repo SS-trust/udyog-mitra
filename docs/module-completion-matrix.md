@@ -2,7 +2,7 @@
 
 Updated: 5 December 2026 (JD discovery and resume-access implementation in progress)  
 Branch: main  
-Latest verified CI: 87 tests passed; JavaScript syntax, package/Wrangler JSON, fresh D1 migration integrity and secret scan passed. This does not prove staging deployment or browser acceptance.
+Latest verified source CI: 90 tests passed; JavaScript syntax, package/Wrangler JSON, fresh D1 migration integrity and secret scan passed. This CI run covers the source commit containing the deletion queue, quotas and scanner fail-closed gate; later documentation-only commits are separately checked. This does not prove staging deployment or browser acceptance.
 
 Percentages are engineering estimates, not code coverage, security certification or UAT pass rates. Do not inflate them to meet a target. Integration remains below implementation until deployed staging flows are exercised.
 
@@ -17,10 +17,10 @@ Percentages are engineering estimates, not code coverage, security certification
 | Candidate discovery / JD search | 72% | 70% | 0% | Source/UI added for typed/pasted JD, .txt/.md upload and structured search; PDF/DOCX JD extraction and deployed browser integration still pending |
 | Matching | 90% | 82% | 65% | Structured-field matching only; resume text extraction not implemented |
 | Applications and referrals | 93% | 88% | 78% | Multi-role browser journey, notification handling |
-| Resume storage and access | 84% | 82% | 55% | Versioned terms gate and manual quarantine review added; scanner service binding and deployment, hard quota, deletion retry and UAT remain |
+| Resume storage and access | 89% | 84% | 55% | Versioned terms gate and manual quarantine review added; scanner service binding and deployment, hard quota, deletion retry and UAT remain |
 | Career support and mentoring | 90% | 85% | 70% | Volunteer journey, notifications, retry refinement |
 | Service impact reporting | 70% | 78% | 55% | Filters, drill-down, verified vs member-reported outcomes |
-| Security and audit | 88% | 84% | 65% | Quarantine/manual review and access audit added; actual malware scanner, MFA, browser CSRF/CSP checks and penetration test remain |
+| Security and audit | 90% | 85% | 65% | Quarantine/manual review and access audit added; actual malware scanner, MFA, browser CSRF/CSP checks and penetration test remain |
 | Deployment and operations | 85% | N/A | 60% | Current deploy confirmation, backup/restore, alerts, production controls |
 
 ## Overall engineering estimate (last measured baseline)
@@ -44,11 +44,11 @@ These are the last measured baseline estimates from the 22 November milestone, n
 
 ## JD discovery and resume-access implementation status
 
-Source changes now add POST /api/candidate-discovery/search, separate candidate resume-disclosure opt-in, versioned purpose-scoped resume terms acceptance, third-party download enforcement, per-IP search/download limits, and an administrator quarantine queue. New uploads default to pending review; third-party downloads are blocked until an administrator records approval. This is a manual quarantine control, not malware scanning. The source commit with these features passed 87 CI tests and fresh-migration checks. Staging deployment/UAT have not been verified.
+Source changes now add POST /api/candidate-discovery/search, separate candidate resume-disclosure opt-in, versioned purpose-scoped resume terms acceptance, third-party download enforcement, per-IP search/download limits, and an administrator quarantine queue. New uploads default to pending review; approvals fail closed unless an isolated `RESUME_SCANNER` service binding returns a clean verdict with engine and signature version. A durable R2 deletion outbox, 15-minute retry trigger, exponential backoff and 8 MiB/member plus 8 GiB/platform default quotas are implemented in source. The scanner service itself is not yet provisioned, and staging deployment/UAT have not been verified. The source commit with these features passed 87 CI tests and fresh-migration checks. Staging deployment/UAT have not been verified.
 
 ## Remaining policy and security decisions
 
-See [Candidate discovery and responsible resume access](candidate-discovery-and-resume-access-terms.md) for full requirements and draft terms. The first source implementation is committed; the contribution formula, legal review, malware scanning and deployed verification remain open.
+See [Candidate discovery and responsible resume access](candidate-discovery-and-resume-access-terms.md) for full requirements and draft terms. Source controls are committed; the Trust contribution formula and legal review, provisioning the isolated malware-scanner service, staging deployment/UAT, MFA, backup/restore evidence and operational alerting remain open.
 
 ## Gates before claiming 98%+
 
