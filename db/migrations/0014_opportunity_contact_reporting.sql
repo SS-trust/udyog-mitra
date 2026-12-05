@@ -48,3 +48,6 @@ CREATE TABLE in_app_notifications (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX in_app_notifications_user_idx ON in_app_notifications(user_id,read_at,created_at);
+
+ALTER TABLE jobs ADD COLUMN contact_email TEXT NOT NULL DEFAULT '';
+ALTER TABLE jobs ADD COLUMN application_url TEXT;
