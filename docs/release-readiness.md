@@ -8,7 +8,7 @@ Updated: 5 December 2026
 - Community-posted jobs only; external job board APIs remain deferred.
 - Deterministic keyword ranking and candidate-to-job matching using structured profile fields.
 - Candidate consent, applications/referrals, private resume storage, mentoring and member administration.
-- Newly specified: JD/structured-requirement candidate discovery and responsible resume access. This specification is not yet an implemented feature.
+- JD/structured-requirement candidate discovery and responsible resume access have initial source/UI implementation. PDF/DOCX JD parsing and deployed verification remain outstanding.
 
 ## Implemented source baseline
 
@@ -43,10 +43,10 @@ The requested JD-to-candidate search and terms-before-download flow is documente
 
 ## Blocking before production
 
-- Malware scanning or quarantine/manual-review gate; no unreviewed resume may be downloaded.
+- New uploads are quarantined; approval now fails closed unless the isolated `RESUME_SCANNER` service binding returns a clean result with engine and signature version. Deploy and test that scanner Worker before enabling resume approvals.
 - Purpose-specific candidate consent and mandatory terms acceptance for resume disclosure (server-side gate added; staging verification pending).
 - New uploads are quarantined pending administrator review; actual malware scanning is still required.
-- Durable R2 deletion retry, storage quota, retention schedule and privacy/grievance process.
+- Durable R2 deletion outbox with a 15-minute scheduled retry, exponential backoff and repeated-failure logs; per-member 8 MiB and platform 8 GiB default resume quotas are enforced in source. Verify scheduled execution and alerting in staging. Retention schedule and privacy/grievance process still need approval.
 - Trust-approved contribution formula and terms, reviewed by qualified Indian legal/tax/charitable-trust advisers.
 - Admin MFA decision, verified account recovery/delivery and abuse monitoring.
 - D1/R2 backup-restore drills, operational alerts, incident response owner and independent security testing.
