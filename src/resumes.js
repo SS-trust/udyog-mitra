@@ -19,13 +19,13 @@ if(withdrawal&&req.method==='POST'){
  if(resume?.r2_key&&env.RESUMES){try{await env.RESUMES.delete(resume.r2_key)}catch(error){console.error('Candidate resume cleanup failed after consent withdrawal',{candidateId,message:String(error?.message||error).slice(0,200)})}}
  return response({ok:true,message:'Candidate profile anonymized, resume access revoked, referral and mentoring notes cleared, and open guidance requests cancelled. Application status history is retained for audit.'});
 }
-const adminReview=url.pathname.match(/^\\/api\\/admin\\/resumes\\/([^/]+)\\/review-download$/);
-if(adminReview&&req.method==='GET'){
+const adminReviewId=url.pathname.startsWith('/api/admin/resumes/')&&url.pathname.endsWith('/review-download')?url.pathname.slice('/api/admin/resumes/'.length,-'/review-download'.length):null;
+if(adminReviewId&&req.method==='GET'){
  if(!await allowed(db,user.id,'users','view'))return fail('Forbidden',403);
- const row=await db.prepare('SELECT r2_key,media_type,scan_status FROM candidate_resumes WHERE candidate_id=?').bind(adminReview[1]).first();
+ const row=await db.prepare('SELECT r2_key,media_type,scan_status FROM candidate_resumes WHERE candidate_id=?').bind(adminReviewId).first();
  if(!row)return fail('Resume not found',404);
  const obj=await env.RESUMES.get(row.r2_key);if(!obj)return fail('Resume unavailable',404);
- await db.prepare('INSERT INTO admin_audit_log(id,actor_id,action,target_id,details) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),user.id,'resume.quarantine.review.download',adminReview[1],'Administrator review copy; not an employer download').run();
+ await db.prepare('INSERT INTO admin_audit_log(id,actor_id,action,target_id,details) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),user.id,'resume.quarantine.review.download',adminReviewId,'Administrator review copy; not an employer download').run();
  return secureResponse(new Response(obj.body,{headers:{'Content-Type':row.media_type,'Content-Disposition':'attachment; filename="quarantine-review.'+(row.media_type==='application/pdf'?'pdf':'docx')+'"','X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store','Pragma':'no-cache'}}));
 }
 const m=url.pathname.match(/^\/api\/candidates\/([^/]+)\/resume$/);if(!m)return null;const candidateId=m[1];if(!env.RESUMES)return fail('Private resume storage not configured',503);
