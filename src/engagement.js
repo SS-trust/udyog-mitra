@@ -53,7 +53,7 @@ if(p==='/api/resume-access/accept'&&m==='POST'){
  if(!await allowed(db,user.id,'applications','view'))return out('Forbidden',403);
  const d=await req.json().catch(()=>null),candidateId=str(d?.candidate_id,80),purpose=str(d?.purpose,250);
  if(d?.accepted!==true||!candidateId||purpose.length<10)return out('Explicit acceptance and a specific opportunity purpose are required');
- const candidate=await db.prepare("SELECT id FROM candidates WHERE id=? AND consent_confirmed=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking'").bind(candidateId).first();
+ const candidate=await db.prepare("SELECT c.id FROM candidates c JOIN candidate_resumes r ON r.candidate_id=c.id AND r.scan_status='approved' WHERE c.id=? AND c.consent_confirmed=1 AND c.consent_withdrawn_at IS NULL AND c.visibility='network' AND c.job_status='seeking'").bind(candidateId).first();
  if(!candidate)return out('Candidate is not available for resume disclosure',404);
  const resume=await db.prepare('SELECT candidate_id FROM candidate_resumes WHERE candidate_id=?').bind(candidateId).first();
  if(!resume)return out('Resume not uploaded',404);
@@ -69,7 +69,7 @@ if(p==='/api/candidate-discovery/search'&&m==='POST'){
  if(!terms.length)return out('Enter a job description or at least one role, skill or qualification');
  const min=d.experience_min==null||d.experience_min===''?null:Number(d.experience_min),max=d.experience_max==null||d.experience_max===''?null:Number(d.experience_max);
  if((min!==null&&(!Number.isFinite(min)||min<0||min>60))||(max!==null&&(!Number.isFinite(max)||max<0||max>60))||(min!==null&&max!==null&&min>max))return out('Enter a valid experience range');
- const candidates=await rows(db.prepare("SELECT id,qualification,skills,experience_years,preferred_location,desired_roles FROM candidates WHERE consent_confirmed=1 AND consent_withdrawn_at IS NULL AND visibility='network' AND job_status='seeking' ORDER BY created_at DESC LIMIT 500"));
+ const candidates=await rows(db.prepare("SELECT c.id,c.qualification,c.skills,c.experience_years,c.preferred_location,c.desired_roles FROM candidates c JOIN candidate_resumes r ON r.candidate_id=c.id AND r.scan_status='approved' WHERE c.consent_confirmed=1 AND c.consent_withdrawn_at IS NULL AND c.visibility='network' AND c.job_status='seeking' ORDER BY c.created_at DESC LIMIT 500"));
  const matches=candidates.map(c=>({...c,match:jdCandidateScore(c,terms,location,min,max)})).filter(c=>c.match.matched_terms.length>0||(location&&c.match.location_match)||((min!==null||max!==null)&&c.match.experience_match)).sort((a,b)=>b.match.score-a.match.score).slice(0,50);
  await audit(db,user.id,'candidate.discovery.searched',null,'JD candidate search; results '+matches.length);
  return response({matches,scanned:candidates.length,method:'Indicative keyword and structured-profile matching. Resume contents are not parsed; this is not an eligibility decision.',note:'Only opted-in, active candidates are included. Candidate names, contact details and resume links are withheld.'});
