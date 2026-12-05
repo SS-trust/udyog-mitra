@@ -1,6 +1,6 @@
 # Candidate contact, interest and employment impact reporting
 
-Status: Phase 1 source implementation is committed on main. Main CI run 47561197272 passed 108 tests and fresh-migration validation. Staging/browser UAT, reporting reconciliation and Trust policy approval remain pending.
+Status: Phase 1 source implementation is committed on main. Main CI run 47561629728 passed 110 tests and fresh-migration validation. Staging/browser UAT, reporting reconciliation and Trust policy approval remain pending.
 Updated: 6 December 2026
 
 ## Product principle
@@ -115,4 +115,4 @@ The admin report supports current month, quarter, year or custom dates; filters 
 - `PATCH /api/opportunities/:id/status`: progress updates with outcome source; independently verified hires require administrator permission and an evidence note.
 - `GET /api/impact/report`: administrator-only filtered reports and CSV export.
 
-Opportunity events are protected against update/delete by database triggers. The report aggregates records created by this new opportunity flow; it does not yet consolidate historical rows in the pre-existing `applications` table. Email notifications are not configured.
+Opportunity events are protected against update/delete by database triggers. Members can update opportunity progress from the inbox; the API checks allowed state transitions and records the actor and status event. The report aggregates records created by this new opportunity flow; it does not yet consolidate historical rows in the pre-existing `applications` table. Email notifications are not configured.
