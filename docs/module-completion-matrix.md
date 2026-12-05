@@ -2,7 +2,7 @@
 
 Updated: 6 December 2026
 Repository: SS-trust/udyog-mitra
-Audited main commit: c814cee7ee20ef71ad4763b95a94b3ec96023a3b
+Audited main commit: 63d57d672c7f362aa72d6ac4f03f3df8b36536d3
 
 > Completion percentages are engineering estimates, not code coverage, UAT pass rates, security certification or deployment proof. The last measured aggregate baseline remains 90% backend, 86% frontend and 70% integration (22 November). The 5 December source changes have not yet been independently re-scored in staging; do not present a new 98% figure.
 
@@ -28,8 +28,8 @@ The module estimates above are a planning view derived from source review, not a
 
 ## Current repository verification
 
-- Main branch at audited commit `c814cee7ee20ef71ad4763b95a94b3ec96023a3b`; PR #3 merged the health endpoint and staging smoke-check automation.
-- Post-merge CI run 47562164443 passed 116/116 tests, JavaScript syntax, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret checks.
+- Main branch at audited commit `63d57d672c7f362aa72d6ac4f03f3df8b36536d3`; PR #3 merged the health endpoint and staging smoke-check automation.
+- Post-merge CI run 47562822752 passed 116/117 tests, JavaScript syntax, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret checks.
 - The D1-backed `/api/health` endpoint and post-deploy staging poll are included in main. The staging workflow has not yet been run against the live staging environment.
 - CI success does not establish browser UAT, malware scanning, backup/restore, penetration testing or production readiness.
 
@@ -51,7 +51,7 @@ See [security implementation status](SECURITY-IMPLEMENTATION-STATUS.md) for the 
 
 ## Deployment reliability update (6 December 2026)
 
-A D1-backed `/api/health` endpoint and post-deploy staging smoke check are now implemented and passed post-merge CI (116/116 tests). Staging deployment itself has not yet been triggered or verified. This closes an automation gap, not the staging integration gate.
+A D1-backed `/api/health` endpoint and post-deploy staging smoke check are now implemented and passed post-merge CI (116/117 tests). Staging deployment itself has not yet been triggered or verified. This closes an automation gap, not the staging integration gate.
 
 ## 98% completion gates
 
