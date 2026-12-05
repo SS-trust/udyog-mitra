@@ -55,7 +55,7 @@ The audited main commit passed 110 tests. This separate review branch carries do
 
 ## Immediate operational caution
 
-The staging deployment workflow is manual (`workflow_dispatch`) and applies remote D1 migrations before deploying the Worker. Its current definition does not include a post-deployment smoke test. The repository's CI workflow is separate and passing; this does not establish that the latest commit is running in Cloudflare.
+The staging deployment workflow remains manual (`workflow_dispatch`) and applies remote D1 migrations before deploying the Worker. It now runs a post-deployment `/api/health` smoke check that verifies Worker reachability and a minimal D1 query. This is not a full application, R2, scanner or user-journey health check. The workflow has not been run against staging in this change set; deployment remains unverified.
 
 The current Wrangler configuration declares D1, R2 and a 15-minute Cron Trigger but does not declare a `RESUME_SCANNER` service binding. That binding must be configured when the isolated scanner service is provisioned. Do not manually approve resumes as a workaround.
 
