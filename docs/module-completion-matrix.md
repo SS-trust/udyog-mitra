@@ -2,7 +2,7 @@
 
 Updated: 6 December 2026
 Repository: SS-trust/udyog-mitra
-Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
+Audited main commit: c814cee7ee20ef71ad4763b95a94b3ec96023a3b
 
 > Completion percentages are engineering estimates, not code coverage, UAT pass rates, security certification or deployment proof. The last measured aggregate baseline remains 90% backend, 86% frontend and 70% integration (22 November). The 5 December source changes have not yet been independently re-scored in staging; do not present a new 98% figure.
 
