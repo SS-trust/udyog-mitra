@@ -103,6 +103,12 @@ $('#resumeReviewBtn').onclick=async()=>{
  }catch(error){showError(error.message);target.textContent='Unable to load the review queue.'}
 };
 let pendingResumeCandidate=null,resumeTermsVersion=null;
+$('#jdUpload').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(file.size>6000){showError('JD text file must be 6KB or smaller.');e.target.value='';return}
+ try{$('#candidateDiscoveryForm').elements.namedItem('jd_text').value=await file.text();notice.textContent='JD text loaded. Review it and search when ready.';notice.dataset.kind='success'}
+ catch(error){showError('Unable to read the JD text file.');e.target.value=''}
+});
 $('#candidateDiscoveryForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('#searchCandidatesByJD'),target=$('#jdCandidateResults');
  button.disabled=true;button.textContent='Searching…';target.textContent='Searching opted-in community candidates…';
