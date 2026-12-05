@@ -3,11 +3,11 @@
 Updated: 6 December 2026
 Repository: `SS-trust/udyog-mitra`
 Branch audited: `main`
-Audited commit: `769efd7eb75238019b546d5228185ac1a0e5b3ae`
+Audited commit: `5bbc7292a1e5f90e1c2f889621ab338078b1d21a`
 
 ## Evidence boundary
 
-This is a source and GitHub Actions review, not a live environment assessment. The audited main commit has one successful CI workflow run (run 47560967342, 5 December 2026). The job completed syntax checks, package/Wrangler JSON validation, `npm test`, fresh SQLite migration integrity, and the repository's tracked-source secret grep. The latest main CI run completed all steps successfully: 108 tests passed, fresh SQLite migration integrity passed, syntax/JSON checks passed and tracked-source secret grep passed.
+This is a source and GitHub Actions review, not a live environment assessment. The audited main commit has one successful CI workflow run (run 47561197272, 5 December 2026). The job completed syntax checks, package/Wrangler JSON validation, `npm test`, fresh SQLite migration integrity, and the repository's tracked-source secret grep. The latest main CI run completed all steps successfully: 108 tests passed, fresh SQLite migration integrity passed, syntax/JSON checks passed and tracked-source secret grep passed.
 
 The audited main commit passed 108 tests. This separate review branch carries documentation updates only on top of the latest main code; the test-fixture correction was already incorporated on main. No staging deployment run, live health check, browser UAT, backup/restore drill, scanner service health, or independent penetration test was evidenced by this review. Do not infer these from the successful CI run.
 
@@ -20,13 +20,13 @@ The audited main commit passed 108 tests. This separate review branch carries do
 - Authenticated mutation requests enforce same-origin Origin checks and reject cross-site Fetch Metadata.
 - Request-size limits and hashed-key rate limiting cover registration, login, activation, admin bootstrap, selected writes, candidate discovery, opportunity invitations, resume upload/download and admin mutations.
 - Login throttling stores hashed identifier/IP pairs.
-- Candidate discovery checks active network-consent state and returns profile-based matches without names, contact details or resume URLs.
+- Candidate discovery checks active network-consent state, network visibility and seeking status; it is decoupled from resume scan approval and returns profile-based matches without names, contact details or resume URLs.
 - Resume uploads are quarantined; approval requires a configured `RESUME_SCANNER` service binding returning a clean verdict, engine and signature version. Failure is closed.
-- Resume access terms are versioned and stored server-side; resume download checks current candidate consent and acceptance.
+- Resume access terms are versioned and stored server-side, but all resume download endpoints are blocked during Phase 1; terms do not override the Phase 1 block.
 - Resume deletion has a durable D1 queue, scheduled retry and exponential backoff; source exposes storage/deletion queue status.
 - Per-member and platform resume quotas are enforced in source.
-- Opportunity invitations and candidate interest are recorded; candidates can respond, block/report senders, and notifications are created. Status history is protected by database triggers against update/delete.
-- Impact reporting source includes date, industry, location, source, status and job filters, contributor/requester summaries, monthly breakdown, outcome-source breakdown and CSV export. Report access is permission-gated; CSV cells are formula-injection guarded.
+- Opportunity invitations and candidate interest are recorded; candidates can respond, explicitly share email/mobile when they choose, block/report senders and receive in-app notifications. Consent withdrawal closes active opportunities and clears platform-held candidate contact details. Status history is protected by database triggers against update/delete.
+- Impact reporting source includes month/quarter/year/custom dates, industry/location/source/status/job filters, approved-member and opportunity-active-member counts, viewed opportunities, contributor/requester summaries, industry percentages, monthly breakdown, recruiter invitation funnel/conversion rates, average response/hire timing, outcome-source breakdown and CSV export. Report access is administrator-gated; CSV cells are formula-injection guarded. Legacy application records are not yet consolidated.
 
 ## Security controls still not complete / not evidenced
 
@@ -67,3 +67,8 @@ The current Wrangler configuration declares D1, R2 and a 15-minute Cron Trigger 
 - [Release readiness](release-readiness.md)
 - [UI and security audit](QA-UI-SECURITY-AUDIT.md)
 - [ClamAV deployment decision](clamav-scanner-deployment.md)
+
+
+## Phase 1 boundaries
+
+Candidate discovery does not require a resume or ClamAV approval. It requires confirmed profile consent, network visibility, seeking status and no withdrawal. Candidate email/mobile are not returned in search; candidate-initiated interest stores them for the poster only after an explicit `share_contact` choice. Notifications are in-app only. The impact report aggregates new opportunity records, not all historical application records or every platform login. All resume download endpoints remain disabled during Phase 1.
