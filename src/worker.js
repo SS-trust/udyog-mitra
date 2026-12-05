@@ -10,6 +10,7 @@ async function audit(db,actor,action,target,detail=''){await db.prepare('INSERT 
 const clean=x=>String(x??'').trim();
 async function processResumeDeletionQueue(env){
  const db=env.DB;if(!db||!env.RESUMES)return {processed:0,failed:0};
+ await db.prepare("DELETE FROM resume_deletion_queue WHERE completed_at IS NOT NULL AND completed_at<datetime('now','-30 days')").run();
  const due=await db.prepare("SELECT id,r2_key,attempts FROM resume_deletion_queue WHERE completed_at IS NULL AND next_attempt_at<=CURRENT_TIMESTAMP ORDER BY created_at LIMIT 50").all();
  let processed=0,failed=0;
  for(const item of due.results||[]){
