@@ -21,6 +21,11 @@ async function processResumeDeletionQueue(env){
  return {processed,failed};
 }
 export default {async scheduled(controller,env,ctx){ctx.waitUntil(processResumeDeletionQueue(env))},async fetch(req,env){const url=new URL(req.url),db=env.DB;if(!url.pathname.startsWith('/api/'))return secureResponse(await env.ASSETS.fetch(req));
+if(req.method==='GET'&&url.pathname==='/api/health'){
+ if(!db)return response({status:'unavailable'},503);
+ try{await db.prepare('SELECT 1 AS ok').first();return response({status:'ok'})}
+ catch(error){console.error('UdyogMitra health check failed',{name:error?.name||'Error'});return response({status:'unavailable'},503)}
+}
 if(!['GET','HEAD','OPTIONS'].includes(req.method)){
  const cookieSession=/(?:^|;\s*)um_session=/.test(req.headers.get('cookie')||'');
  const origin=req.headers.get('Origin');

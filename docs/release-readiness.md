@@ -58,7 +58,7 @@ All resume download endpoints are explicitly disabled. Candidate discovery is pr
 - Independent authenticated security assessment and penetration testing; close all critical/high findings.
 - Product owner, security owner and UAT sign-off.
 
-## Deployment policy
+## Deployment health gate (6 December 2026)\n\nThe staging Worker now exposes a minimal D1-backed `/api/health` endpoint. The manual staging workflow polls it after deployment and fails if the endpoint does not return `{status: ok}` within 60 seconds. This verifies only Worker reachability and D1 query availability; it does not replace browser UAT, R2/scanner checks or security testing. CI passed 115/115 tests for this change. See [deployment health verification](deployment-health-check.md).\n\n## Deployment policy
 
 - Do not use SST Seva D1, R2 or login resources.
 - No paid AI, SMS or analytics services without explicit approval.
