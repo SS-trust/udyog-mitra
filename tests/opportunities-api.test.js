@@ -97,6 +97,9 @@ test('impact report executes every opportunity and legacy application query with
  assert.ok(result.body.funnel);
  assert.ok(calls.some(sql=>sql.includes('FROM applications a JOIN jobs j')));
  assert.ok(calls.some(sql=>sql.includes('opportunity_events')));
+ const filteredUrl=new URL('https://example.test/api/impact/report?from=2026-01-01&to=2026-12-31&source=legacy_application&status=submitted&industry=manufacturing&location=Bengaluru&job_id=job-1');
+ const filtered=await opportunitiesApi(new Request(filteredUrl),db,{id:'admin-1'},filteredUrl);
+ assert.equal(filtered.status,200);
 });
 
 test('inbox view marks only the displayed unviewed opportunity messages',async()=>{
