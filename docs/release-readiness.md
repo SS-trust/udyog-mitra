@@ -16,7 +16,7 @@ Audited main commit: 769efd7eb75238019b546d5228185ac1a0e5b3ae
 
 The latest main commit is `769efd7eb75238019b546d5228185ac1a0e5b3ae` (5 December 2026). GitHub Actions run 47560967342 passed all CI steps: JavaScript syntax, package/Wrangler JSON validation, 108 unit/negative/UI contract tests, fresh SQLite migration integrity and tracked-source secret grep.
 
-The documentation refresh is on a separate branch based on this audited main commit and is not yet merged. This is source/CI evidence only. The current review did not find evidence that this exact commit was deployed to staging, that all migrations were applied to the live staging D1, or that browser UAT passed.
+The documentation refresh is on a separate branch based on this audited main commit and is not yet merged. This is source/CI evidence only. There is no evidence that this exact commit was deployed to staging, that all migrations were applied to the live staging D1, or that browser UAT passed.
 
 ## Implemented in source; staging verification pending
 
@@ -26,9 +26,13 @@ The documentation refresh is on a separate branch based on this audited main com
 - Recruiter-to-candidate invitations with recruiter email and optional application URL; candidate response and poster notifications.
 - Candidate job interest with optional explicit sharing of candidate email/mobile.
 - Block/report and admin moderation endpoints.
-- Append-only opportunity status events and date/industry/location/source/status/job-filtered impact reporting, including contributor/requester summaries, monthly trends, outcome source breakdown and CSV export.
+- Append-only opportunity status events and filtered impact reporting, including approved members, opportunity-active members, contributor/requester summaries, industry percentages, monthly trends, invitation funnel/conversion rates, average response/hire timing, outcome-source breakdown and CSV export.
 - Security headers, same-origin mutation checks, hashed rate limits, request-size limits and hashed identifier/IP login throttling.
 - Resume quarantine, server-side terms acceptance, per-member/platform quotas and durable deletion retries.
+
+## Phase 1 resume policy
+
+All resume download endpoints are explicitly disabled. Candidate discovery is profile-based and does not require a scanner-approved resume. Resume approvals remain fail-closed; ClamAV is Phase 2.
 
 ## Blocking before enabling real resume downloads
 
@@ -43,7 +47,7 @@ The documentation refresh is on a separate branch based on this audited main com
 - Add a post-deploy smoke test to the manual staging workflow.
 - Complete desktop/mobile browser UAT for every role, including direct candidate contact, optional contact sharing, candidate responses, block/report, admin moderation and impact reporting.
 - Verify CSRF/Origin/Fetch Metadata behavior, CSP, cookies, session expiry, role/IDOR boundaries, rate limits and error states.
-- Reconcile report metrics against known seeded opportunities/events; test filters, date boundaries, CSV output and formula-injection protection.
+- Reconcile report metrics against seeded opportunities/events; test filters, date boundaries, CSV output and formula-injection protection. The new report does not yet include historical rows in the legacy applications table or count all platform logins.
 - Benchmark Worker CPU, candidate search and reporting queries under concurrent load.
 
 ## Blocking before production
