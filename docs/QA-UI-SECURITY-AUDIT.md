@@ -23,7 +23,7 @@ See [candidate discovery and resume access terms](candidate-discovery-and-resume
 
 ## Security findings and production blockers
 
-1. **Resume malware handling:** Current MIME/signature/size validation is not malware scanning. Quarantine unreviewed uploads and fail closed until a scanner/manual reviewer marks a file safe.
+1. **Resume malware handling:** New uploads now default to pending quarantine; administrators can download a review copy and approve/reject with a recorded note. This is not automated malware scanning. Define and use an approved scanner process before approving any file; add automated scanning when a supported service is selected.
 2. **Resume disclosure consent:** Candidate profile/discovery consent is not blanket consent for an employer to download or contact. Add purpose-specific consent and re-check on every download.
 3. **Terms acceptance:** Add immutable, versioned acceptance records scoped to requester, candidate and purpose; do not trust client-side acceptance alone.
 4. **R2 deletion reliability:** Current withdrawal path can revoke DB access while an R2 delete fails. Add durable deletion tombstones/outbox, retries and alerting.
