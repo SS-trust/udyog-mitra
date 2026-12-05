@@ -41,7 +41,7 @@ flowchart TB
 | Module | Responsibility |
 |---|---|
 | `src/worker.js` | HTTP routing, session gate, registration, approval, common error boundary |
-| `src/security.js` | PBKDF2 password hashing, session resolution, feature authorization |
+| `src/security.js` | PBKDF2 password hashing, session resolution, feature authorization, privacy-preserving hashed login throttling |
 | `src/accounts.js` | account activation and private account lifecycle |
 | `src/admin.js` | role assignment, bulk import, suspension |
 | `src/jobs.js` | job search/post/close, candidate records, applications |
