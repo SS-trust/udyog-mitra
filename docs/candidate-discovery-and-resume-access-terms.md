@@ -1,7 +1,7 @@
 # Candidate discovery, JD matching and responsible resume access
 
-Status: implementation specification; product-owner and legal review required before production use.
-Updated: 5 December 2026
+Status: profile discovery and candidate contact are implemented; resume download is deliberately disabled in Phase 1. Terms below remain a Phase 2 specification requiring product-owner and legal review before any resume disclosure.
+Updated: 6 December 2026
 
 ## User journey
 
@@ -9,9 +9,9 @@ Updated: 5 December 2026
 2. They can paste/type a job description or enter structured requirements: role, must-have skills, experience range, qualification and location.
 3. Search only candidates who explicitly opted into network discovery and whose consent is active. Private, paused, withdrawn or anonymized profiles must never appear.
 4. Rank results with an explainable deterministic score. Show only minimum profile information; do not expose name, phone, email or resume in results.
-5. Resume download is a separate deliberate action. Before the first download for a candidate/requester, show the complete terms and require an unchecked acceptance checkbox. Record terms version, timestamp, requester, candidate, purpose and accepted text/version.
-6. Re-check consent and authorization on every download. Acceptance is not permission to redistribute, retain indefinitely or contact outside the stated purpose.
-7. Audit every acceptance and download. Candidate withdrawal must revoke access immediately and trigger durable deletion/retry.
+5. Phase 1 does not offer resume download. Recruiter invitations include the recruiter's email and optional direct application URL; candidate interest notifies the job poster. Candidate email/mobile are shared only if the candidate explicitly chooses to share them.
+6. Candidate may decline, ignore, report or block a recruiter invitation. Consent withdrawal closes active opportunities and clears candidate contact fields held by the platform.
+7. Resume disclosure terms and authenticated download are Phase 2 only, after ClamAV scanner provisioning, testing and separate product/legal approval.
 
 ## Matching inputs and behavior
 
@@ -27,10 +27,10 @@ Updated: 5 December 2026
 - Profile registration, anonymized discovery, and disclosure of resume/contact details to a specific requester are separate consent purposes.
 - Exclude private, paused, withdrawn or anonymized candidates.
 - No resume means no download action.
-- Re-check candidate consent, resume existence, requester identity, permission and terms acceptance server-side on every download. UI controls are not access control.
-- Serve from private R2 through authenticated endpoints; never expose public object URLs.
+- Phase 1: all resume download endpoints return a disabled response for every role. No R2 object is served. Future Phase 2 downloads must re-check candidate consent, resume existence, requester identity, permission, terms acceptance and clean scanner result server-side.
+- Keep resume objects private in R2; never expose public object URLs. Direct downloads are disabled in Phase 1.
 - Use attachment disposition, nosniff, safe fixed MIME types and no-store caching.
-- File size/type/signature checks are not malware scanning. Until a scanner exists, quarantine/manual approval must block unreviewed downloads.
+- File size/type/signature checks are not malware scanning. The scanner service is not provisioned; all downloads remain blocked and approval fails closed.
 - Withdrawal revokes access immediately. A durable deletion queue/tombstone is needed to retry failed R2 deletions.
 - Define retention. Platform cannot revoke copies already downloaded; terms must prohibit retention/onward sharing and provide complaint/removal process.
 
@@ -73,9 +73,18 @@ By accepting, I confirm and agree that:
 - JD and structured search work; malicious/oversized input is safely rejected.
 - Only active, opted-in, non-paused candidates can match.
 - Results contain no direct identifiers or resume links.
-- Download is blocked unless terms acceptance is recorded and revalidated server-side.
+- Phase 1: all download attempts are blocked. Phase 2 acceptance criteria require server-side terms acceptance and scanner clean result.
 - Acceptance is scoped to requester + candidate + terms version and opportunity/purpose; material terms changes require new acceptance.
 - Unauthorized, withdrawn-consent, missing-resume, quarantined-resume and suspended-account downloads fail closed.
 - Successful and denied attempts are auditable without logging resume content.
 - Withdrawal revokes future access immediately; deletion retries are observable.
 - Tests cover IDOR, cross-account access, replay, stale acceptance, races, rate limits and direct API calls.
+
+
+## Implemented contact endpoints and privacy
+
+- `POST /api/opportunities/invite` creates a durable recruiter invitation for an opted-in candidate; recruiter email is included in the invitation and an optional application URL can be provided.
+- `POST /api/opportunities` records candidate interest in an open job. Candidate email/mobile are stored for the poster only if the candidate representative explicitly chooses `share_contact`.
+- `GET /api/opportunities` provides in-app inbox and sent history. Responses and progress updates create status events; candidate block/report actions are available.
+- Candidate search does not require a resume or scan approval and never returns name, mobile, email or resume URL.
+- Notifications are in-app only; no email notification delivery provider is configured.
