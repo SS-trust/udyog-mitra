@@ -28,7 +28,7 @@ The requested JD-to-candidate search and terms-before-download flow is documente
 - Search by pasted JD or structured requirements (source/UI added; verify after CI and staging deploy).
 - Only active, opted-in candidates; anonymized results with no direct identifiers.
 - Explainable matching and bounded/rate-limited input.
-- Candidate-specific, purpose-specific resume disclosure authorization.
+- Separate candidate resume-disclosure opt-in, plus requester-specific purpose/terms acceptance.
 - Mandatory server-enforced, versioned terms acceptance before each applicable download.
 - Download and acceptance audit trail, immediate consent revocation and durable R2 deletion retries.
 - Trust contribution clause only after formal percentage/calculation approval and legal review.
