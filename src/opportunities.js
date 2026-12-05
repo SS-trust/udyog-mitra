@@ -1,0 +1,125 @@
+import {allowed,response} from './security.js';
+
+const fail=(message,status=400)=>response({error:message},status);
+const clean=(value,max=500)=>String(value??'').trim().slice(0,max);
+const list=async statement=>(await statement.all()).results||[];
+const emailOk=value=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const urlOk=value=>{if(!value)return true;try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password}catch{return false}};
+const event=async(db,id,actor,from,to,note='',source=null)=>db.prepare('INSERT INTO opportunity_events(id,opportunity_id,actor_id,from_status,to_status,note,outcome_source) VALUES(?,?,?,?,?,?,?)').bind(crypto.randomUUID(),id,actor,from,to,note,source).run();
+const notify=async(db,userId,opportunityId,kind,title,body)=>db.prepare('INSERT INTO in_app_notifications(id,user_id,opportunity_id,kind,title,body) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),userId,opportunityId,kind,title,body.slice(0,300)).run();
+const allowedCandidate="c.consent_confirmed=1 AND c.consent_withdrawn_at IS NULL AND c.visibility='network' AND c.job_status='seeking'";
+const stages=['sent','interested','declined','applied','interview','offered','hired','not_selected','withdrawn','closed'];
+
+export async function opportunitiesApi(req,db,user,url){
+ const path=url.pathname,method=req.method;
+ if(path==='/api/opportunities/invite'&&method==='POST'){
+  if(!await allowed(db,user.id,'applications','create'))return fail('Forbidden',403);
+  const d=await req.json().catch(()=>null);if(!d)return fail('Invalid invitation request');
+  const candidateId=clean(d.candidate_id,80),jobId=clean(d.job_id,80),company=clean(d.company,150),role=clean(d.role_title,150),message=clean(d.message,1200),email=clean(d.contact_email,254).toLowerCase(),applyUrl=clean(d.application_url,1000);
+  if(!candidateId||!company||!role||message.length<10||!emailOk(email)||!urlOk(applyUrl))return fail('Enter candidate, company, role, a message of at least 10 characters, a valid recruiter email and a valid optional application URL');
+  const candidate=await db.prepare(`SELECT c.id,c.created_by FROM candidates c JOIN users u ON u.id=c.created_by AND u.status='approved' WHERE c.id=? AND ${allowedCandidate}`).bind(candidateId).first();
+  if(!candidate)return fail('Candidate is not currently opted into community discovery',404);
+  if(candidate.created_by===user.id)return fail('You cannot send an opportunity invitation to your own candidate profile');
+  let industry=clean(d.industry,80)||'general',location=clean(d.location,150),actualCompany=company,actualRole=role;
+  if(jobId){
+   const job=await db.prepare("SELECT id,poster_id,company,title,category,location,posting_status FROM jobs WHERE id=?").bind(jobId).first();
+   if(!job||job.posting_status!=='open')return fail('The selected job is not open',404);
+   if(job.poster_id!==user.id&&!await allowed(db,user.id,'jobs','modify'))return fail('Only the job poster can invite candidates for this opening',403);
+   actualCompany=job.company;actualRole=job.title;industry=job.category||industry;location=job.location||location;
+  }
+  const id=crypto.randomUUID();
+  try{
+   await db.prepare("INSERT INTO opportunity_contacts(id,job_id,candidate_id,sender_id,recipient_user_id,source,company,role_title,message,contact_email,application_url,industry,location,status) VALUES(?,?,?,?,?,'recruiter_invited',?,?,?,?,?,?,?,'sent')").bind(id,jobId||null,candidateId,user.id,candidate.created_by,actualCompany,actualRole,message,email,applyUrl||null,industry,location).run();
+  }catch(error){if(/UNIQUE constraint/i.test(String(error?.message||error)))return fail('You already have an active invitation for this candidate and opportunity',409);throw error}
+  await event(db,id,user.id,null,'sent','Opportunity invitation sent');
+  await notify(db,candidate.created_by,id,'opportunity_invitation','New job opportunity',actualRole+' at '+actualCompany+' · from '+email);
+  return response({ok:true,id,message:'Opportunity sent. The candidate will see it in their UdyogMitra inbox.'},201);
+ }
+ if(path==='/api/opportunities'&&method==='GET'){
+  if(!await allowed(db,user.id,'applications','view'))return fail('Forbidden',403);
+  const inbox=await list(db.prepare("SELECT o.id,o.job_id,o.source,o.company,o.role_title,o.message,o.contact_email,o.application_url,o.industry,o.location,o.status,o.created_at,o.responded_at,u.full_name sender_name FROM opportunity_contacts o JOIN users u ON u.id=o.sender_id WHERE o.recipient_user_id=? ORDER BY o.created_at DESC LIMIT 150").bind(user.id));
+  const sent=await list(db.prepare("SELECT o.id,o.job_id,o.source,o.company,o.role_title,o.status,o.created_at,o.responded_at,u.full_name candidate_representative FROM opportunity_contacts o JOIN users u ON u.id=o.recipient_user_id WHERE o.sender_id=? ORDER BY o.created_at DESC LIMIT 150").bind(user.id));
+  await db.prepare("UPDATE in_app_notifications SET read_at=CURRENT_TIMESTAMP WHERE user_id=? AND read_at IS NULL").bind(user.id).run();
+  return response({inbox,sent});
+ }
+ if(path==='/api/notifications'&&method==='GET'){
+  if(!await allowed(db,user.id,'applications','view'))return fail('Forbidden',403);
+  return response({notifications:await list(db.prepare('SELECT id,opportunity_id,kind,title,body,read_at,created_at FROM in_app_notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id))});
+ }
+ const respond=path.match(/^\/api\/opportunities\/([^/]+)\/respond$/);
+ if(respond&&method==='POST'){
+  if(!await allowed(db,user.id,'applications','modify'))return fail('Forbidden',403);
+  const d=await req.json().catch(()=>null),status=clean(d?.status,20),note=clean(d?.note,500);
+  if(!['interested','declined'].includes(status))return fail('Choose interested or declined');
+  const row=await db.prepare('SELECT id,sender_id,candidate_id,recipient_user_id,status FROM opportunity_contacts WHERE id=? AND recipient_user_id=?').bind(respond[1],user.id).first();
+  if(!row)return fail('Opportunity not found',404);
+  if(row.status!=='sent')return fail('This opportunity has already been answered or closed',409);
+  const candidate=await db.prepare(`SELECT id FROM candidates c WHERE c.id=? AND c.created_by=? AND ${allowedCandidate}`).bind(row.candidate_id,user.id).first();
+  if(!candidate)return fail('Candidate consent is no longer active; response is blocked',403);
+  const changed=await db.prepare("UPDATE opportunity_contacts SET status=?,responded_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP,outcome_note=? WHERE id=? AND status='sent'").bind(status,note,respond[1]).run();
+  if(!changed.meta.changes)return fail('Opportunity was updated. Refresh and try again.',409);
+  await event(db,row.id,user.id,'sent',status,note);
+  await notify(db,row.sender_id,row.id,'opportunity_response','Candidate '+status,status==='interested'?'The candidate is interested. Follow up directly using your contact email.':'The candidate declined this opportunity.');
+  return response({ok:true,message:status==='interested'?'Interest recorded. Use the recruiter email or application link to proceed directly.':'Response recorded.'});
+ }
+ if(path==='/api/opportunities'&&method==='POST'){
+  if(!await allowed(db,user.id,'applications','create'))return fail('Forbidden',403);
+  const d=await req.json().catch(()=>null),candidateId=clean(d?.candidate_id,80),jobId=clean(d?.job_id,80),note=clean(d?.message,1000);
+  if(!candidateId||!jobId)return fail('Choose a candidate profile and job');
+  const candidate=await db.prepare("SELECT id,created_by,visibility,job_status,consent_confirmed,consent_withdrawn_at FROM candidates WHERE id=? AND created_by=?").bind(candidateId,user.id).first();
+  if(!candidate||candidate.job_status!=='seeking'||candidate.consent_confirmed!==1||candidate.consent_withdrawn_at)return fail('Choose your active candidate profile with current consent',404);
+  const job=await db.prepare("SELECT id,poster_id,company,title,category,location,contact_email,application_url FROM jobs WHERE id=? AND posting_status='open' AND (apply_by IS NULL OR apply_by>=date('now'))").bind(jobId).first();
+  if(!job)return fail('Job is not currently open',404);
+  if(job.poster_id===user.id)return fail('You cannot express interest in your own job');
+  const poster=await db.prepare("SELECT status FROM users WHERE id=?").bind(job.poster_id).first();if(!poster||poster.status!=='approved')return fail('Job poster is unavailable',404);
+  const id=crypto.randomUUID();
+  try{
+   await db.prepare("INSERT INTO opportunity_contacts(id,job_id,candidate_id,sender_id,recipient_user_id,source,company,role_title,message,contact_email,application_url,industry,location,status) VALUES(?,?,?,?,?,'candidate_interest',?,?,?,?,?,?,?,'interested')").bind(id,job.id,candidateId,user.id,job.poster_id,job.company,job.title,note,job.contact_email||'',job.application_url||null,job.category||'general',job.location||'').run();
+  }catch(error){if(/UNIQUE constraint/i.test(String(error?.message||error)))return fail('You have already shown interest in this job',409);throw error}
+  await event(db,id,user.id,null,'interested','Candidate expressed interest');
+  await notify(db,job.poster_id,id,'candidate_interest','A candidate is interested in your job',job.title+' · '+job.company);
+  return response({ok:true,id,message:'Your interest was sent to the job poster.'},201);
+ }
+ const statusRoute=path.match(/^\/api\/opportunities\/([^/]+)\/status$/);
+ if(statusRoute&&method==='PATCH'){
+  if(!await allowed(db,user.id,'applications','modify'))return fail('Forbidden',403);
+  const d=await req.json().catch(()=>null),next=clean(d?.status,20),note=clean(d?.note,500),source=d?.outcome_source;
+  if(!stages.includes(next)||!['candidate_reported','recruiter_reported','independently_verified',null,undefined].includes(source))return fail('Invalid status or outcome source');
+  const row=await db.prepare('SELECT id,job_id,candidate_id,sender_id,recipient_user_id,status FROM opportunity_contacts WHERE id=?').bind(statusRoute[1]).first();
+  if(!row)return fail('Opportunity not found',404);
+  const job=row.job_id?await db.prepare('SELECT poster_id FROM jobs WHERE id=?').bind(row.job_id).first():null;
+  const actorIsSender=row.sender_id===user.id,actorIsPoster=job?.poster_id===user.id,actorIsRecipient=row.recipient_user_id===user.id;
+  if(!actorIsSender&&!actorIsPoster&&!actorIsRecipient)return fail('Forbidden',403);
+  const allowedNext={sent:['interview','offered','hired','not_selected','closed'],interested:['applied','interview','offered','hired','not_selected','withdrawn','closed'],applied:['interview','offered','hired','not_selected','withdrawn','closed'],interview:['offered','hired','not_selected','withdrawn','closed'],offered:['hired','not_selected','withdrawn','closed'],hired:[],declined:[],not_selected:[],withdrawn:[],closed:[]};
+  if(!allowedNext[row.status]?.includes(next))return fail('This status transition is not allowed',409);
+  if(next==='hired'&&!source)return fail('Record whether this hire is candidate-reported, recruiter-reported or independently verified');
+  if(next==='hired'&&source==='independently_verified'&&note.length<8)return fail('Add a verification note or evidence reference of at least 8 characters');
+  const changed=await db.prepare('UPDATE opportunity_contacts SET status=?,updated_at=CURRENT_TIMESTAMP,outcome_source=CASE WHEN ?=\'hired\' THEN ? ELSE outcome_source END,outcome_note=CASE WHEN ?=\'hired\' THEN ? ELSE outcome_note END WHERE id=? AND status=?').bind(next,next,source||null,next,note,statusRoute[1],row.status).run();
+  if(!changed.meta.changes)return fail('Opportunity was updated. Refresh and try again.',409);
+  await event(db,row.id,user.id,row.status,next,note,next==='hired'?source:null);
+  const other=actorIsRecipient?row.sender_id:row.recipient_user_id;
+  await notify(db,other,row.id,'opportunity_status','Opportunity status updated','Status: '+next);
+  return response({ok:true,message:'Opportunity status updated.'});
+ }
+ if(path==='/api/impact/report'&&method==='GET'){
+  if(!await allowed(db,user.id,'users','view'))return fail('Administrator access required',403);
+  const from=clean(url.searchParams.get('from'),10)||'2000-01-01',to=clean(url.searchParams.get('to'),10)||'2999-12-31',industry=clean(url.searchParams.get('industry'),80),location=clean(url.searchParams.get('location'),150);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)return fail('Enter a valid date range');
+  const filter="date(o.created_at) BETWEEN date(?) AND date(?) AND (?='' OR o.industry=?) AND (?='' OR o.location LIKE ?)";
+  const args=[from,to,industry,industry,location,'%'+location+'%'];
+  const summary=await db.prepare(`SELECT COUNT(*) opportunities,COUNT(DISTINCT candidate_id) unique_candidates,COUNT(DISTINCT sender_id) active_referrers,SUM(CASE WHEN status='sent' THEN 1 ELSE 0 END) contacted,SUM(CASE WHEN status='interested' THEN 1 ELSE 0 END) interested,SUM(CASE WHEN status='applied' THEN 1 ELSE 0 END) applied,SUM(CASE WHEN status='interview' THEN 1 ELSE 0 END) interviews,SUM(CASE WHEN status='offered' THEN 1 ELSE 0 END) offers,SUM(CASE WHEN status='hired' THEN 1 ELSE 0 END) reported_hires,SUM(CASE WHEN status='declined' THEN 1 ELSE 0 END) declined,SUM(CASE WHEN status='not_selected' THEN 1 ELSE 0 END) not_selected FROM opportunity_contacts o WHERE ${filter}`).bind(...args).first();
+  const industries=await list(db.prepare(`SELECT industry,COUNT(*) opportunities,COUNT(DISTINCT candidate_id) candidates,SUM(CASE WHEN status='hired' THEN 1 ELSE 0 END) reported_hires FROM opportunity_contacts o WHERE ${filter} GROUP BY industry ORDER BY opportunities DESC LIMIT 30`).bind(...args));
+  const locations=await list(db.prepare(`SELECT location,COUNT(*) opportunities,COUNT(DISTINCT candidate_id) candidates FROM opportunity_contacts o WHERE ${filter} GROUP BY location ORDER BY opportunities DESC LIMIT 30`).bind(...args));
+  const contributors=await list(db.prepare(`SELECT u.full_name member,COUNT(DISTINCT o.candidate_id) candidates_referred,COUNT(*) opportunities,SUM(CASE WHEN o.status='hired' THEN 1 ELSE 0 END) reported_hires FROM opportunity_contacts o JOIN users u ON u.id=o.sender_id WHERE ${filter} GROUP BY o.sender_id ORDER BY candidates_referred DESC,opportunities DESC LIMIT 20`).bind(...args));
+  const requesters=await list(db.prepare(`SELECT u.full_name member,COUNT(*) referral_requests,COUNT(DISTINCT o.candidate_id) candidates_requested FROM opportunity_contacts o JOIN users u ON u.id=o.sender_id WHERE ${filter} GROUP BY o.sender_id ORDER BY referral_requests DESC LIMIT 20`).bind(...args));
+  const byMonth=await list(db.prepare(`SELECT substr(o.created_at,1,7) period,COUNT(*) opportunities,COUNT(DISTINCT candidate_id) candidates,SUM(CASE WHEN status='hired' THEN 1 ELSE 0 END) reported_hires FROM opportunity_contacts o WHERE ${filter} GROUP BY substr(o.created_at,1,7) ORDER BY period`).bind(...args));
+  const outcome=await list(db.prepare(`SELECT COALESCE(outcome_source,'not_recorded') source,COUNT(*) hires FROM opportunity_contacts o WHERE ${filter} AND status='hired' GROUP BY outcome_source`).bind(...args));
+  if(url.searchParams.get('format')==='csv'){
+   const rows=[['Period from',from],['Period to',to],[],['Industry','Opportunities','Candidates','Reported hires'],...industries.map(x=>[x.industry,x.opportunities,x.candidates,x.reported_hires||0]),[],['Contributor','Candidates referred','Opportunities','Reported hires'],...contributors.map(x=>[x.member,x.candidates_referred,x.opportunities,x.reported_hires||0])];
+   const csv=rows.map(row=>row.map(v=>{const s=String(v??'');return '"'+(/^[=+@-]/.test(s)?"'":"")+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
+   return new Response(csv,{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="udyogmitra-impact-report.csv"','Cache-Control':'no-store'}});
+  }
+  return response({period:{from,to,industry,location},summary,industries,locations,contributors,requesters,by_month:byMonth,outcome_integrity:outcome,note:'Hires are reported outcomes. Only rows marked independently_verified with a recorded verification note are independently verified; counts are not a guarantee of placement.'});
+ }
+ return null;
+}
