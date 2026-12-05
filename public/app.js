@@ -77,4 +77,43 @@ $('#viewGuidance').onclick=()=>withButton('#viewGuidance','Loading guidance…',
 
 document.querySelectorAll('.tab-button').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.tab;document.querySelectorAll('.tab-button').forEach(x=>x.classList.toggle('active',x===button));document.querySelectorAll('[data-panel]').forEach(panel=>{panel.hidden=panel.id!==target;panel.classList.toggle('active',panel.id===target)})}));
 
+
+let pendingResumeCandidate=null,resumeTermsVersion=null;
+$('#candidateDiscoveryForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('#searchCandidatesByJD'),target=$('#jdCandidateResults');
+ button.disabled=true;button.textContent='Searching…';target.textContent='Searching opted-in community candidates…';
+ try{
+  const d=formValue(e.target);const result=await api('/api/candidate-discovery/search',d);
+  target.replaceChildren();
+  const summary=document.createElement('p');summary.textContent='Reviewed '+result.scanned+' opted-in profiles · '+result.matches.length+' possible matches. '+result.method;target.append(summary);
+  if(!result.matches.length){const empty=document.createElement('p');empty.textContent='No matching opted-in candidates found. Try broader skills, role terms or location.';target.append(empty)}
+  for(const candidate of result.matches){
+   const card=document.createElement('article');card.className='job-card';
+   const heading=document.createElement('strong');heading.textContent='Community candidate · '+candidate.match.score+'/100 indicative match';card.append(heading);
+   const details=document.createElement('p');details.textContent=[candidate.qualification,candidate.skills,candidate.desired_roles,candidate.experience_years+' years',candidate.preferred_location].filter(Boolean).join(' · ');card.append(details);
+   const terms=document.createElement('small');terms.textContent='Matched terms: '+(candidate.match.matched_terms||[]).join(', ');card.append(terms);
+   const download=document.createElement('button');download.type='button';download.className='button button-outline';download.textContent='Review terms and request resume';download.onclick=()=>openResumeTerms(candidate.id);card.append(download);target.append(card);
+  }
+ }catch(error){target.textContent='';showError(error.message)}finally{button.disabled=false;button.textContent='Search opted-in candidates'}
+});
+async function openResumeTerms(candidateId){
+ try{
+  const result=await api('/api/resume-access/terms');pendingResumeCandidate=candidateId;resumeTermsVersion=result.version;
+  $('#resumeTermsText').textContent=result.text;$('#resumeAccessPurpose').value='';$('#resumeTermsAccepted').checked=false;
+  $('#resumeTermsDialog').showModal();
+ }catch(error){showError(error.message)}
+}
+$('#cancelResumeTerms').onclick=()=>{$('#resumeTermsDialog').close();pendingResumeCandidate=null};
+$('#resumeTermsForm').addEventListener('submit',async e=>{
+ e.preventDefault();const candidateId=pendingResumeCandidate,purpose=$('#resumeAccessPurpose').value.trim();
+ if(!candidateId||!resumeTermsVersion||!$('#resumeTermsAccepted').checked||purpose.length<10){showError('Read and accept the terms and enter the specific opportunity purpose.');return}
+ const button=$('#confirmResumeTerms');button.disabled=true;button.textContent='Recording acceptance…';
+ try{
+  await api('/api/resume-access/accept',{candidate_id:candidateId,purpose,accepted:true});
+  const url='/api/candidates/'+encodeURIComponent(candidateId)+'/resume?purpose='+encodeURIComponent(purpose);
+  $('#resumeTermsDialog').close();const link=document.createElement('a');link.href=url;link.download='candidate-resume';link.rel='noopener';document.body.append(link);link.click();link.remove();
+  notice.textContent='Terms acceptance recorded. Resume download requested.';notice.dataset.kind='success';pendingResumeCandidate=null;
+ }catch(error){showError(error.message)}finally{button.disabled=false;button.textContent='Accept terms and download'}
+});
+
 session().catch(error=>{showError('Unable to restore your session. Please sign in again.')});
