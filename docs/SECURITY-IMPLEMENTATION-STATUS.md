@@ -7,9 +7,7 @@ Audited commit: `c814cee7ee20ef71ad4763b95a94b3ec96023a3b`
 
 ## Evidence boundary
 
-This is a source and GitHub Actions review, not a live environment assessment. The audited main commit has one successful CI workflow run (run 47562164443, 5 December 2026). The job completed syntax checks, package/Wrangler JSON validation, `npm test`, fresh SQLite migration integrity, and the repository's tracked-source secret grep. The latest main CI run completed all steps successfully: 116 tests passed, fresh SQLite migration integrity passed, syntax/JSON checks passed and tracked-source secret grep passed.
-
-The audited main commit passed 116 tests. This separate review branch carries documentation updates only on top of the latest main code; the test-fixture correction was already incorporated on main. No staging deployment run, live health check, browser UAT, backup/restore drill, scanner service health, or independent penetration test was evidenced by this review. Do not infer these from the successful CI run.
+This is a source and GitHub Actions review, not a live environment assessment. The merged health endpoint change is at `c814cee7ee20ef71ad4763b95a94b3ec96023a3b`; its post-merge CI run `47562164443` passed all steps, including 116 tests, syntax checks, package/Wrangler JSON validation, fresh SQLite migration integrity and tracked-source secret grep. This confirms source and automated checks only. The staging deployment workflow has not been executed for this commit, and no live health check, browser UAT, backup/restore drill, scanner service health or independent penetration test is evidenced. Do not infer these from CI.
 
 ## Implemented in source (deployment and runtime verification pending)
 
@@ -26,7 +24,7 @@ The audited main commit passed 116 tests. This separate review branch carries do
 - Resume deletion has a durable D1 queue, scheduled retry and exponential backoff; source exposes storage/deletion queue status.
 - Per-member and platform resume quotas are enforced in source.
 - Opportunity invitations and candidate interest are recorded; candidates can respond, explicitly share email/mobile when they choose, block/report senders and receive in-app notifications. Member inboxes expose allowed progress updates with status history. Consent withdrawal closes active opportunities and clears platform-held candidate contact details. Status history is protected by database triggers against update/delete.
-- Impact reporting source includes month/quarter/year/custom dates, industry/location/source/status/job filters, approved-member and opportunity-active-member counts, viewed opportunities, contributor/requester summaries, industry percentages, monthly breakdown, recruiter invitation funnel/conversion rates, average response/hire timing, outcome-source breakdown and CSV export. Report access is administrator-gated; CSV cells are formula-injection guarded. Legacy application rows are included using current status; they do not yet have immutable status-event history or stored outcome verification.
+- Impact reporting source includes month/quarter/year/custom dates, industry/location/source/status/job filters, approved-member and opportunity-active-member counts, viewed opportunities, contributor/requester summaries, industry percentages, monthly breakdown, recruiter invitation funnel/conversion rates, average response/hire timing, outcome-source breakdown and CSV export. Report access is administrator-gated; CSV cells are formula-injection guarded. Legacy application records are not yet consolidated.
 
 ## Security controls still not complete / not evidenced
 
@@ -55,15 +53,19 @@ The audited main commit passed 116 tests. This separate review branch carries do
 
 ## Immediate operational caution
 
-The staging deployment workflow remains manual (`workflow_dispatch`) and applies remote D1 migrations before deploying the Worker. It now runs a post-deployment `/api/health` smoke check that verifies Worker reachability and a minimal D1 query. This is not a full application, R2, scanner or user-journey health check. The workflow has not been run against staging in this change set; deployment remains unverified.
+The staging deployment workflow remains manual (`workflow_dispatch`) and applies remote D1 migrations before deploying the Worker. It now runs a post-deployment `/api/health` smoke check that verifies Worker reachability and a minimal D1 query. This is not a full application, R2, scanner or user-journey health check. The workflow has not been run against staging after this change; deployment remains unverified.
 
 The current Wrangler configuration declares D1, R2 and a 15-minute Cron Trigger but does not declare a `RESUME_SCANNER` service binding. That binding must be configured when the isolated scanner service is provisioned. Do not manually approve resumes as a workaround.
 
-## Deployment reliability update (6 December 2026)\n\nA minimal unauthenticated `GET /api/health` endpoint now returns only `ok` or `unavailable` after a read-only D1 query. It does not expose database identifiers or exception details. The staging workflow polls this endpoint after deploy and fails if the Worker/D1 pair does not become healthy. The endpoint and workflow change passed CI with 115/115 tests. See [deployment health verification](deployment-health-check.md).\n\n## Links
+## Deployment reliability update (6 December 2026)\n\nA minimal unauthenticated `GET /api/health` endpoint now returns only `ok` or `unavailable` after a read-only D1 query. It does not expose database identifiers or exception details. The staging workflow polls this endpoint after deploy and fails if the Worker/D1 pair does not become healthy. The endpoint and workflow change passed post-merge CI with 116/116 tests. See [deployment health verification](deployment-health-check.md).\n\n## Deployment reliability update (6 December 2026)
+
+A minimal unauthenticated `GET /api/health` endpoint now returns only `ok` or `unavailable` after a read-only D1 query. It does not expose database identifiers or exception details. The staging workflow polls this endpoint after deploy and fails if the Worker/D1 pair does not become healthy. The merged change passed post-merge CI with 116/116 tests. See [deployment health verification](deployment-health-check.md).
+
+## Links
 
 - [Repository](https://github.com/SS-trust/udyog-mitra)
-- [Audited commit](https://github.com/SS-trust/udyog-mitra/commit/769efd7eb75238019b546d5228185ac1a0e5b3ae)
-- [Latest successful CI run](https://github.com/SS-trust/udyog-mitra/actions/runs/47560967342)
+- [Audited commit](https://github.com/SS-trust/udyog-mitra/commit/c814cee7ee20ef71ad4763b95a94b3ec96023a3b)
+- [Latest successful CI run](https://github.com/SS-trust/udyog-mitra/actions/runs/47562164443)
 - [Release readiness](release-readiness.md)
 - [UI and security audit](QA-UI-SECURITY-AUDIT.md)
 - [ClamAV deployment decision](clamav-scanner-deployment.md)
