@@ -41,6 +41,10 @@ The requested JD-to-candidate search and terms-before-download flow is documente
 - Test Worker CPU and concurrent search/load behavior.
 - Confirm no UI errors, inaccessible controls or mobile overflow.
 
+## Domain preparation
+
+The registered `udyog-mitra.in` domain is intentionally not connected to the application yet. Follow [domain cutover checklist](domain-cutover-checklist.md) only after staging acceptance and production resource provisioning. Do not point the apex or `www` hostname at staging.
+
 ## Blocking before production
 
 - New uploads are quarantined; approval now fails closed unless the isolated `RESUME_SCANNER` service binding returns a clean result with engine and signature version. Deploy and test that scanner Worker before enabling resume approvals.
