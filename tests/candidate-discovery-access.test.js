@@ -10,6 +10,7 @@ const html=read('public/index.html');
 const app=read('public/app.js');
 const migration=read('db/migrations/0009_resume_access_terms.sql');
 const quarantineMigration=read('db/migrations/0010_resume_quarantine.sql');
+const disclosureMigration=read('db/migrations/0011_resume_disclosure_consent.sql');
 
 test('JD search is authenticated, bounded and limited to active opted-in candidates',()=>{
  assert.match(engagement,/\/api\/candidate-discovery\/search/);
@@ -56,4 +57,12 @@ test('new resumes are quarantined until administrator review',()=>{
  assert.match(resumes,/resume\.quarantine\.review\.download/);
  assert.match(html,/id="resumeReviewBtn"/);
  assert.match(app,/api\/admin\/resume-review/);
+});
+
+test('resume disclosure requires separate candidate opt-in',()=>{
+ assert.match(disclosureMigration,/resume_disclosure_consent INTEGER NOT NULL DEFAULT 0/);
+ assert.match(engagement,/c\.resume_disclosure_consent=1/);
+ assert.match(resumes,/resume_disclosure_consent=1/);
+ assert.match(html,/name="resume_disclosure_confirmed" required/);
+ assert.match(app,/resume_disclosure_confirmed/);
 });
