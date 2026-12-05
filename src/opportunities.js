@@ -27,6 +27,8 @@ export async function opportunitiesApi(req,db,user,url){
    if(job.poster_id!==user.id&&!await allowed(db,user.id,'jobs','modify'))return fail('Only the job poster can invite candidates for this opening',403);
    actualCompany=job.company;actualRole=job.title;industry=job.category||industry;location=job.location||location;
   }
+  const blocked=await db.prepare('SELECT 1 FROM opportunity_blocks WHERE candidate_id=? AND blocker_user_id=?').bind(candidateId,user.id).first();
+  if(blocked)return fail('This recruiter is blocked by the candidate',403);
   const id=crypto.randomUUID();
   try{
    await db.prepare("INSERT INTO opportunity_contacts(id,job_id,candidate_id,sender_id,recipient_user_id,source,company,role_title,message,contact_email,application_url,industry,location,status) VALUES(?,?,?,?,?,'recruiter_invited',?,?,?,?,?,?,?,'sent')").bind(id,jobId||null,candidateId,user.id,candidate.created_by,actualCompany,actualRole,message,email,applyUrl||null,industry,location).run();
@@ -35,10 +37,45 @@ export async function opportunitiesApi(req,db,user,url){
   await notify(db,candidate.created_by,id,'opportunity_invitation','New job opportunity',actualRole+' at '+actualCompany+' · from '+email);
   return response({ok:true,id,message:'Opportunity sent. The candidate will see it in their UdyogMitra inbox.'},201);
  }
+ const report=path.match(/^\/api\/opportunities\/([^/]+)\/report$/);
+ if(report&&method==='POST'){
+  if(!await allowed(db,user.id,'applications','modify'))return fail('Forbidden',403);
+  const d=await req.json().catch(()=>null),reason=clean(d?.reason,40),details=clean(d?.details,1000);
+  if(!['spam','harassment','misleading_job','privacy_concern','other'].includes(reason))return fail('Choose a valid report reason');
+  const row=await db.prepare('SELECT id,sender_id,recipient_user_id FROM opportunity_contacts WHERE id=? AND recipient_user_id=?').bind(report[1],user.id).first();
+  if(!row)return fail('Opportunity not found',404);
+  await db.prepare('INSERT INTO opportunity_reports(id,opportunity_id,reporter_id,reported_user_id,reason,details) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),row.id,user.id,row.sender_id,reason,details).run();
+  await notify(db,row.sender_id,row.id,'opportunity_report_received','Opportunity reported','An opportunity message has been reported for administrator review.');
+  return response({ok:true,message:'Report sent to the administrators.'},201);
+ }
+ const block=path.match(/^\/api\/opportunities\/([^/]+)\/block$/);
+ if(block&&method==='POST'){
+  if(!await allowed(db,user.id,'applications','modify'))return fail('Forbidden',403);
+  const row=await db.prepare('SELECT id,candidate_id,sender_id,status FROM opportunity_contacts WHERE id=? AND recipient_user_id=?').bind(block[1],user.id).first();
+  if(!row)return fail('Opportunity not found',404);
+  await db.prepare('INSERT OR IGNORE INTO opportunity_blocks(candidate_id,blocker_user_id) VALUES(?,?)').bind(row.candidate_id,row.sender_id).run();
+  await db.prepare("UPDATE opportunity_contacts SET status='declined',updated_at=CURRENT_TIMESTAMP WHERE candidate_id=? AND sender_id=? AND status IN ('sent','interested','applied')").bind(row.candidate_id,row.sender_id).run();
+  await event(db,row.id,user.id,row.status,'declined','Candidate blocked this sender');
+  return response({ok:true,message:'Recruiter blocked. Future invitations from this member will be prevented.'});
+ }
+ if(path==='/api/admin/opportunity-reports'&&method==='GET'){
+  if(!await allowed(db,user.id,'users','view'))return fail('Administrator access required',403);
+  return response({reports:await list(db.prepare("SELECT r.id,r.reason,r.details,r.status,r.created_at,u.full_name reporter_name,s.full_name sender_name,o.company,o.role_title FROM opportunity_reports r JOIN users u ON u.id=r.reporter_id JOIN users s ON s.id=r.reported_user_id JOIN opportunity_contacts o ON o.id=r.opportunity_id ORDER BY CASE r.status WHEN 'open' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 200"))});
+ }
+ const moderation=path.match(/^\/api\/admin\/opportunity-reports\/([^/]+)$/);
+ if(moderation&&method==='PATCH'){
+  if(!await allowed(db,user.id,'users','modify'))return fail('Administrator access required',403);
+  const d=await req.json().catch(()=>null),status=clean(d?.status,20);
+  if(!['reviewed','dismissed'].includes(status))return fail('Invalid moderation status');
+  const changed=await db.prepare("UPDATE opportunity_reports SET status=?,reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status='open'").bind(status,user.id,moderation[1]).run();
+  if(!changed.meta.changes)return fail('Open report not found or already reviewed',404);
+  return response({ok:true});
+ }
  if(path==='/api/opportunities'&&method==='GET'){
   if(!await allowed(db,user.id,'applications','view'))return fail('Forbidden',403);
   const inbox=await list(db.prepare("SELECT o.id,o.job_id,o.source,o.company,o.role_title,o.message,o.contact_email,o.application_url,o.industry,o.location,o.status,o.created_at,o.responded_at,u.full_name sender_name FROM opportunity_contacts o JOIN users u ON u.id=o.sender_id WHERE o.recipient_user_id=? ORDER BY o.created_at DESC LIMIT 150").bind(user.id));
   const sent=await list(db.prepare("SELECT o.id,o.job_id,o.source,o.company,o.role_title,o.status,o.created_at,o.responded_at,u.full_name candidate_representative FROM opportunity_contacts o JOIN users u ON u.id=o.recipient_user_id WHERE o.sender_id=? ORDER BY o.created_at DESC LIMIT 150").bind(user.id));
+  await db.prepare("UPDATE opportunity_contacts SET viewed_at=CURRENT_TIMESTAMP WHERE recipient_user_id=? AND viewed_at IS NULL").bind(user.id).run();
   await db.prepare("UPDATE in_app_notifications SET read_at=CURRENT_TIMESTAMP WHERE user_id=? AND read_at IS NULL").bind(user.id).run();
   return response({inbox,sent});
  }
