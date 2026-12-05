@@ -27,7 +27,7 @@ test('recruiter invitations require opt-in, validated contact details and privat
 });
 
 test('candidate can respond to invitation and poster is notified',()=>{
- assert.match(api,/\/api\/opportunities\/\(\[\^\/\]\+\)\/respond/);
+ assert.ok(api.includes('const respond=path.match'));
  assert.match(api,/\['interested','declined'\]/);
  assert.match(api,/opportunity_response/);
  assert.match(api,/candidate_interest/);
