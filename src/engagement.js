@@ -19,7 +19,8 @@ const RESUME_TERMS=`UdyogMitra Responsible Candidate Information and Resume Acce
 10. No employment relationship: The Trust is not the employer, recruitment agent or guarantor of placement unless separately agreed in writing.
 11. Audit and enforcement: Acceptance and downloads are logged for security and accountability. Access may be suspended for breach; the Trust may investigate complaints and pursue lawful remedies.
 12. Authority: I am authorized to access the platform and, when acting for a company, to bind myself and ensure relevant personnel comply.`;
-const wordTokens=value=>[...new Set((String(value||'').toLowerCase().match(/[\p{L}\p{M}\p{N}+#.]+/gu)||[]).filter(x=>x.length>1))];
+const stopWords=new Set(['the','and','for','with','from','that','this','will','are','you','your','our','have','has','into','who','what','when','where','how','all','any','not','but','can','per','job','role','work','years','year','required','requirement','candidate']);
+const wordTokens=value=>[...new Set((String(value||'').toLowerCase().match(/[\p{L}\p{M}\p{N}+#.]+/gu)||[]).filter(x=>x.length>1&&!stopWords.has(x)))];
 function jdCandidateScore(candidate,terms,location,experienceMin,experienceMax){
  const fields=wordTokens([candidate.skills,candidate.desired_roles,candidate.qualification].join(' '));
  const matched=terms.filter(t=>fields.includes(t));
@@ -27,8 +28,9 @@ function jdCandidateScore(candidate,terms,location,experienceMin,experienceMax){
  const loc=String(candidate.preferred_location||'').toLowerCase();
  const locationMatch=!!(location&&loc&&(loc.includes(location.toLowerCase())||location.toLowerCase().includes(loc)));
  const exp=Number(candidate.experience_years||0);
+ const expRequested=experienceMin!==null||experienceMax!==null;
  const expMatch=(experienceMin==null||exp>=experienceMin)&&(experienceMax==null||exp<=experienceMax);
- return {score:Math.min(100,score+(locationMatch?10:0)+(expMatch?5:0)),matched_terms:matched,location_match:locationMatch,experience_match:expMatch};
+ return {score:Math.min(100,score+(locationMatch?10:0)+(expRequested&&expMatch?10:0)),matched_terms:matched,location_match:locationMatch,experience_match:expMatch};
 }
 
 export async function engagementApi(req,db,user,url){const p=url.pathname,m=req.method;
