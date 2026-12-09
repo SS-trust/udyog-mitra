@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Block deployment on high or critical npm advisories
+        run: npm audit --audit-level=high
+
       - name: Run automated tests
         run: npm test
 
