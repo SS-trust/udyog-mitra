@@ -28,6 +28,8 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8'));JSON.parse(require('fs').readFileSync('wrangler.jsonc','utf8'))"
       - name: Run unit, negative and UI contract tests
         run: npm test
+      - name: Validate deployable Worker bundle
+        run: npx wrangler deploy --dry-run
       - name: Validate all D1 migrations on a fresh SQLite database
         run: python tests/schema_integrity.py
       - name: Check for accidental secrets in tracked source
