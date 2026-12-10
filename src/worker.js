@@ -44,6 +44,7 @@ const rateRules=[
  ['/api/login','POST','login-ip',30,900],
  ['/api/activate','POST','activation',10,3600],
  ['/api/setup/first-admin','POST','first-admin-setup',5,3600],
+ ['/api/setup/recover-admin','POST','admin-account-recovery',3,3600],
  ['/api/jobs','POST','job-create',20,3600],
  ['/api/candidates','POST','candidate-create',20,3600],
  ['/api/applications','POST','application-submit',30,3600],
