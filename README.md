@@ -3,32 +3,61 @@
 Closed-community employment and referral portal. Source lives directly in this repository.
 
 ## Independence from SST Seva
+
 This application reuses SST Seva's patterns for user roles, permissions, sessions, approvals and bulk administration, but has its **own** users, D1 database, R2 storage and sessions. It does not access SST Seva production users or database.
 
 ## Features implemented in source
-- Self-registration with pending approval, approved-only login, first-admin bootstrap
-- Role-based feature permissions, administrator/approver assignment, admin suspension
-- Admin bulk member preview and atomic creation (up to 100 per commit)
-- Member activation using private one-day tokens for imported accounts
-- Community-only job listing, relevance-ranked search, location/category/type/fresher filters, posting and closing
-- Candidate profiles, assisted applications and referral status APIs
-- Private R2 PDF/DOCX resume upload and restricted retrieval
-- Responsive web dashboard and registration/administration screens
 
-## Search scope\nCurrent search and candidate matching use only UdyogMitra community-posted vacancies. External job boards and APIs are deliberately deferred to a separately approved future phase.\n\n## Documentation\n- [Architecture](docs/architecture.md)\n- [Deployment runbook and diagram](docs/deployment-runbook.md)\n- [Database schema and ER diagram](docs/database-schema.md)\n- [UAT and negative test catalogue](docs/uat-and-negative-tests.md)\n- [Maintenance and KT guide](docs/maintenance-and-kt.md)\n- [Release readiness and blockers](docs/release-readiness.md)\n- Guarded migration: `scripts/migrate-d1.ps1` (local by default)\n- Remote backup: `scripts/backup-d1.ps1` (explicit confirmation required)\n\n## First deployment — separate Cloudflare resources
+- Self-registration with pending approval, approved-only login and first-admin bootstrap.
+- Role-based feature permissions, administrator/approver assignment and admin suspension.
+- Admin bulk member preview and atomic creation (up to 100 per commit).
+- Member activation using private one-day tokens for imported accounts.
+- Community-only job listing, relevance-ranked search, location/category/type/fresher filters, posting and closing.
+- Candidate profiles, consent-based discovery, invitations, candidate responses, optional contact sharing and in-app notifications.
+- Private R2 resume quarantine, access terms, quotas and deletion retry queue.
+- Service-impact reporting and CSV export.
+- Responsive web dashboard and registration/administration screens.
+
+These are source-level capabilities. They are not a claim that every workflow has passed staging UAT.
+
+## Search scope
+
+Current search and candidate matching use only UdyogMitra community-posted vacancies. External job boards and APIs are deferred to a separately approved future phase.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Deployment runbook and diagram](docs/deployment-runbook.md)
+- [Database schema and ER diagram](docs/database-schema.md)
+- [UAT and negative test catalogue](docs/uat-and-negative-tests.md)
+- [Maintenance and KT guide](docs/maintenance-and-kt.md)
+- [Release readiness and blockers](docs/release-readiness.md)
+- [Security implementation status](docs/SECURITY-IMPLEMENTATION-STATUS.md)
+- [Module completion matrix](docs/module-completion-matrix.md)
+- [ClamAV deployment decision](docs/clamav-scanner-deployment.md)
+
+## Cloudflare resources
+
+The Wrangler configuration is set up for the separate `udyog-mitra-db` D1 database and private `udyog-mitra-resumes` R2 bucket. Confirm the resource IDs and bindings in the Cloudflare account before deployment. Never point this application at SST Seva resources.
+
+For local development:
+
 1. `npm install`
-2. `npx wrangler d1 create udyog-mitra-db` — **create a NEW database, not SST Seva's D1**.
-3. Put its new ID in `wrangler.jsonc` replacing the placeholder.
-4. `npx wrangler r2 bucket create udyog-mitra-resumes` — leave public access **disabled**.
-5. `npm run db:local` and `npm run dev` for local development.
-6. For remote setup, `npm run db:remote` and `npm run deploy`.
-7. For the first admin, set a long one-time secret with `npx wrangler secret put FIRST_ADMIN_SETUP_KEY`. POST `/api/setup/first-admin` with `setup_key`, `full_name`, `mobile` and a password of at least 16 characters. Then **immediately delete** the secret with `npx wrangler secret delete FIRST_ADMIN_SETUP_KEY`.
-8. Assign the approver role from the admin dashboard. All self-registrations start pending.
-9. For CSV-imported accounts, issue private activation tokens from the admin dashboard; imported users set their own passwords.
+2. `npm run db:local`
+3. `npm run dev`
 
-## Important UAT and production gaps
-Cloudflare resources are not yet created, and deployment has not been performed. End-to-end browser, authorization and integration testing remain necessary. Add rate limiting, CSRF hardening, secure delivery of activation tokens, resume malware scanning, candidate consent withdrawal and retention policies, and complete production-grade notifications and application workflow testing before inviting real candidates. The CSV uploader supports quoted fields and is limited to 100 users per batch.
+The staging workflow is manually triggered from GitHub Actions. It installs dependencies, blocks on high/critical npm audit findings, runs tests and migration validation, applies staging D1 migrations, deploys the Worker and checks the D1-backed health endpoint. A successful source CI run alone does not prove that staging was deployed.
 
-Do not store production secrets or personal resumes in this Git repository.
+For first-admin bootstrap, use a one-time `FIRST_ADMIN_SETUP_KEY` secret, follow the setup endpoint instructions in the deployment runbook, and remove the secret immediately after bootstrap. Never commit secrets or personal resumes.
 
-See `docs/identity-reuse.md` and the SQL migrations for technical details.
+## Release and security gates
+
+- Admin MFA is not yet implemented.
+- Password recovery delivery requires an approved, verified email/SMS provider; do not configure a paid provider without approval.
+- ClamAV is deferred to Phase 2 by agreement. Resume approval/download remains fail-closed and all resume download endpoints remain disabled until the scanner service is provisioned and tested.
+- Staging deployment, browser/device UAT, D1/R2 backup-and-restore drill, operational alerting, privacy/legal approval, load testing and independent penetration testing still require evidence.
+- Do not invite real candidates or declare production readiness until the release gates in [release readiness](docs/release-readiness.md) are closed.
+
+The CSV uploader supports quoted fields and is limited to 100 users per batch. Do not store production secrets or personal resumes in this Git repository.
+
+See `docs/identity-reuse.md` for the data-isolation rationale.
