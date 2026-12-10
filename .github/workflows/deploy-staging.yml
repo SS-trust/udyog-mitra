@@ -34,6 +34,9 @@ jobs:
       - name: Run automated tests
         run: npm test
 
+      - name: Validate Worker bundle before database changes
+        run: npx wrangler deploy --dry-run
+
       - name: Validate database schema
         run: python tests/schema_integrity.py
 
