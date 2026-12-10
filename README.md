@@ -35,6 +35,7 @@ Current search and candidate matching use only UdyogMitra community-posted vacan
 - [Security implementation status](docs/SECURITY-IMPLEMENTATION-STATUS.md)
 - [Module completion matrix](docs/module-completion-matrix.md)
 - [ClamAV deployment decision](docs/clamav-scanner-deployment.md)
+- [Staging administrator account recovery](docs/admin-account-recovery.md)
 
 ## Cloudflare resources
 
