@@ -6,7 +6,7 @@ if(req.method==='POST'&&url.pathname==='/api/setup/recover-admin'){
  if(!env.ADMIN_RECOVERY_KEY)return fail('Admin recovery is not enabled',404);
  const d=await req.json().catch(()=>null),key=String(d?.recovery_key||''),mobile=String(d?.mobile||'').trim(),password=String(d?.password||'');
  if(key.length<40||key!==env.ADMIN_RECOVERY_KEY)return fail('Unauthorized',401);
- if(!/^\\d{10}$/.test(mobile)||password.length<16||password.length>1024)return fail('Valid administrator mobile and password of at least 16 characters are required');
+ if(!/^\d{10}$/.test(mobile)||password.length<16||password.length>1024)return fail('Valid administrator mobile and password of at least 16 characters are required');
  const target=await db.prepare("SELECT u.id FROM users u JOIN user_app_roles ur ON ur.user_id=u.id AND ur.role_id='admin' AND ur.active=1 WHERE u.mobile=? AND u.status='approved' LIMIT 1").bind(mobile).first();
  if(!target)return fail('Eligible administrator account not found',404);
  const salt=crypto.randomUUID(),hash=await passwordHash(password,salt);
