@@ -49,7 +49,7 @@ if(p==='/api/admin/resume-review'&&m==='GET'){
 const resumeReviewId=p.startsWith('/api/admin/resumes/')&&p.endsWith('/review')?p.slice('/api/admin/resumes/'.length,-'/review'.length):null;
 if(resumeReviewId&&m==='POST'){
  if(!await allowed(db,user.id,'users','modify'))return out('Forbidden',403);
- const d=await req.json().catch(()=>null),status=str(d?.status,20),note=str(d?.note,500);
+ const d=await req.json().catch(()=>null),status=str(d?.status,20);let note=str(d?.note,500);
  if(!['approved','rejected'].includes(status)||note.length<8)return out('Choose approved/rejected and provide a review note of at least 8 characters');
  if(status==='approved'){
   if(!env?.RESUME_SCANNER||typeof env.RESUME_SCANNER.fetch!=='function')return out('Automated malware scanning is not configured. Resume remains quarantined.',503);
