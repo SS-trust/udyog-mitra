@@ -1,6 +1,6 @@
 # UdyogMitra UI/UX and release verification register
 
-Review baseline: 10 December 2026
+Review baseline: 11 December 2026
 Repository: SS-trust/udyog-mitra
 Scope: source inspection of the single-page web application, its navigation panels, forms, status messaging and security-sensitive journeys.
 
@@ -42,3 +42,41 @@ Scope: source inspection of the single-page web application, its navigation pane
 ## Evidence boundary
 
 This register records source-level review and the CSS refresh only. It does not claim that real-browser UAT, visual regression testing, penetration testing, staging deployment or production readiness has been completed. Record screenshots, test results, browser/device details and defects here as each verification is performed.
+
+
+## Premium experience v2 and page-by-page source review
+
+The 11 December 2026 source pass applies a second, stronger visual system across the single-page experience: warm ivory surfaces, deep evergreen navigation and actions, restrained brass accents, more deliberate typography, consistent radii, elevated cards, improved spacing and mobile layouts. Existing element IDs and workflow handlers are preserved.
+
+| Page / journey | Source review and changes in v2 | Remaining verification |
+|---|---|---|
+| Public landing | Rebalanced hero hierarchy, stronger private-network proposition, evergreen/brass identity and more considered responsive spacing | Visual review at desktop/tablet/mobile widths |
+| Sign-in and membership | Consistent premium form surfaces, input/focus states, clearer typography and accessible notice semantics | Keyboard and screen-reader UAT; verify approval and activation journeys |
+| Find jobs | Consistent search, opening cards, filters, quota and action styling | Verify loading, empty, quota-exhausted, closed-job and network-error states in browser |
+| Candidate profiles and referrals | Consistent form/card treatment; consent language retained and separated from resume-disclosure permission | Verify consent withdrawal, privacy and referral flows with test accounts |
+| Application tracking and opportunity inbox | Shared status and card treatment; no workflow/API semantics changed in this visual pass | Verify every allowed/blocked transition, duplicate submission and stale-state response |
+| Career support and matching | Matching, JD discovery, mentoring and guidance surfaces inherit the same hierarchy and responsive treatment | Verify opted-in-only discovery, empty results and search limits |
+| Administration | Premium control-centre heading, cards, reporting tiles, directory table and a prominent resume-security restriction banner | Verify member/approver/admin permissions and every direct API action |
+| Responsive/accessibility | Consistent mobile layouts, visible keyboard focus and reduced-motion rules retained and strengthened | Real browser checks at 320px, tablet and desktop; screen reader and contrast checks |
+
+## Status-message and security corrections in v2
+
+- Status notices no longer default to green/success. Neutral progress and editing messages use an informational treatment; explicit failures use role=alert and assertive announcements; warning and success treatments are distinct.
+- Network connection failures now receive a useful retry message rather than exposing a raw browser fetch exception.
+- Resume upload previously displayed “securely uploaded” as a success message. It now explicitly says the file is in private quarantine and that downloads/release remain disabled until the isolated scanner is deployed and verified.
+- The administrator panel now prominently states that the malware scanner is not yet operational and that neither employer downloads nor administrator release are enabled. This is an intentional fail-closed restriction, not a completed scanning control.
+- Resume matching remains profile-based; no claim is made that resume text is parsed or scanned.
+- This pass does not enable resume download, weaken authorization, change consent requirements or relax session/origin controls.
+
+## Security review notes carried forward
+
+- Admin MFA remains unimplemented and is a production blocker.
+- Malware scanning is not provisioned. Keep resume downloads and release disabled until an isolated scanner is operational, its verdict is enforced server-side, and clean/quarantined/rejected test cases pass.
+- SMS/email password-recovery delivery is not configured; activation/reset tokens require a trusted private delivery process.
+- D1/R2 backup and restore drills, monitoring/alerting, retention/deletion verification, load testing, privacy/legal approval and independent penetration testing remain outstanding.
+- Role-based authorization and object ownership need browser/API UAT for member, approver and administrator accounts, including direct API calls and object-ID substitution.
+- Source-level changes and CI tests do not substitute for real-browser verification. Do not treat this refresh as a production-readiness approval.
+
+## Evidence boundary
+
+The v2 source review and regression contracts are recorded here. The actual browser/device UAT, visual regression screenshots, assistive-technology checks, penetration testing and live production-readiness assessment remain pending.
