@@ -37,3 +37,30 @@ test('search quota exhaustion is styled as an error, not success',()=>{assert.ma
 
 test('career support uses loading states and structured impact cards',()=>{assert.match(js,/function withButton/);assert.match(js,/function renderImpact/);assert.match(js,/impact-grid/);assert.match(js,/Loading opt-in profiles/);assert.match(js,/Finding candidates…/)});
 test('career support actions have one handler each',()=>{for(const id of ['findMatches','findCandidates','browseRequirements','browseMentors','viewImpact','viewGuidance'])assert.equal(js.split("$('#"+id+"').onclick").length-1,1,id)});
+
+
+test('premium visual system covers all workspace surfaces and responsive states',()=>{
+ const css=readFileSync(new URL('../public/style.css',import.meta.url),'utf8');
+ assert.match(css,/UdyogMitra premium experience v2/);
+ assert.match(css,/--gold:/);
+ assert.match(css,/\.security-banner/);
+ assert.match(css,/@media\(max-width:640px\)/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+});
+test('resume upload messaging never implies an unscanned file is cleared',()=>{
+ assert.match(html,/private quarantine/);
+ assert.match(html,/manual release remain disabled/);
+ assert.match(js,/Resume uploaded to private quarantine/);
+ assert.match(js,/Downloads and release remain disabled/);
+});
+test('status messages distinguish neutral information from errors accessibly',()=>{
+ assert.match(js,/function showNotice\(message,kind='info'\)/);
+ assert.match(js,/kind==='error'\?'alert':'status'/);
+ assert.match(js,/kind==='error'\?'assertive':'polite'/);
+ assert.match(js,/Unable to reach UdyogMitra/);
+});
+test('admin UI clearly communicates the malware-scanner release restriction',()=>{
+ assert.match(html,/Resume protection is in restricted mode/);
+ assert.match(html,/isolated malware scanner is not yet operational/);
+ assert.match(html,/employer downloads and administrator release are disabled/);
+});
