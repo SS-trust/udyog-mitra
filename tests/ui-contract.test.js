@@ -80,6 +80,7 @@ test('landing and job discovery copy communicate a professional referral platfor
  assert.match(html,/Search job title, company or skill/);
 });
 test('job discovery and recruiter posting remain separate responsive workspace columns',()=>{
- assert.match(css,/#[j]obsPanel>div:nth-child\(2\)/);
- assert.match(css,/@media\(max-width:760px\)/);
+ const css=readFileSync(new URL('../public/style.css',import.meta.url),'utf8');
+ assert.match(css,/#jobsPanel>div:nth-child\\(2\\)/);
+ assert.match(css,/@media\\(max-width:760px\\)/);
 });
