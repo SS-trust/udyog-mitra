@@ -80,3 +80,25 @@ The 11 December 2026 source pass applies a second, stronger visual system across
 ## Evidence boundary
 
 The v2 source review and regression contracts are recorded here. The actual browser/device UAT, visual regression screenshots, assistive-technology checks, penetration testing and live production-readiness assessment remain pending.
+
+## Recruitment-first visual redesign — 19 December 2026
+
+A new implementation branch, `feature/premium-job-board-redesign-dec2026`, introduces a further visual direction informed by the information hierarchy commonly used by professional job boards and referral platforms.
+
+### Implemented in source
+- Refined the public landing proposition around career opportunities and trusted connections.
+- Strengthened the visual system with consistent evergreen, warm-neutral and brass accents, typography, spacing, surfaces and responsive behavior.
+- Reworked the member workspace hierarchy and job-discovery panel into a wider opportunity-search area alongside a distinct job-posting panel on desktop; the layout stacks on smaller screens.
+- Improved job search wording to clarify that members can search by title, company or skill.
+- Refined candidate/referral and job-posting headings without changing form IDs, API routes, consent rules or workflow handlers.
+- Added UI contract tests for the recruitment-first design tokens, responsive layout and core page copy.
+- Updated static asset cache versions to ensure the new stylesheet and markup are fetched together.
+
+### Verification boundary
+This is a source change on a feature branch. It is not yet merged or deployed. Automated CI, visual review at desktop/tablet/mobile widths, keyboard and screen-reader checks, and regression checks for all member/recruiter/admin workflows must pass before merge. No live browser visual verification or production-readiness claim is made by this entry.
+
+### Preserved security and product constraints
+- Candidate contact details remain private unless explicitly consented to.
+- Resume files remain quarantined; downloads and release remain disabled until isolated malware scanning is provisioned and verified.
+- No authentication, authorization, session, consent or application workflow control is intentionally relaxed.
+- Admin MFA, approved recovery delivery, backup/restore drills, operational monitoring, privacy/legal approval and independent penetration testing remain separate release blockers.
