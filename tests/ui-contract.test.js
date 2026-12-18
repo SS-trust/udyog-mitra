@@ -64,3 +64,41 @@ test('admin UI clearly communicates the malware-scanner release restriction',()=
  assert.match(html,/isolated malware scanner is not yet operational/);
  assert.match(html,/employer downloads and administrator release are disabled/);
 });
+
+
+test('premium recruitment design system and responsive job-board layout are present',()=>{
+ const css=readFileSync(new URL('../public/style.css',import.meta.url),'utf8');
+ assert.match(css,/UdyogMitra recruitment-first redesign/);
+ assert.match(css,/#jobsPanel\.columns\{grid-template-columns/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+ assert.match(css,/\.hero h1 em/);
+});
+test('landing and job discovery copy communicate a professional referral platform',()=>{
+ assert.match(html,/Your next opportunity/);
+ assert.match(html,/Discover opportunities/);
+ assert.match(html,/Post an opportunity/);
+ assert.match(html,/Search job title, company or skill/);
+});
+test('job discovery and recruiter posting remain separate responsive workspace columns',()=>{
+ const css=readFileSync(new URL('../public/style.css',import.meta.url),'utf8');
+ assert.match(css,/#jobsPanel>div:nth-child\(2\)/);
+ assert.match(css,/@media\(max-width:760px\)/);
+});
+
+
+test('all member workspace areas receive responsive page-level styling',()=>{
+ const css=readFileSync(new URL('../public/style.css',import.meta.url),'utf8');
+ for(const selector of ['#supportPanel>.columns>div','#peoplePanel .consent-copy','#adminPanel .admin-card','#resumeTermsDialog','.member-table','footer']){
+  assert.ok(css.includes(selector),'missing UI treatment: '+selector);
+ }
+ assert.match(css,/@media\(max-width:480px\)/);
+ assert.match(css,/overflow-x:auto/);
+});
+test('career support section has a clear page hierarchy and keeps existing workflow controls',()=>{
+ assert.match(html,/CAREER GROWTH · MATCHING · MENTORSHIP/);
+ for(const id of ['findMatches','requirementForm','findCandidates','candidateDiscoveryForm','mentorForm','mentorshipForm','viewMyOpportunities','viewImpact']) assert.match(html,new RegExp('id="'+id+'"'));
+});
+test('all major workspace sections retain their existing navigation targets',()=>{
+ for(const id of ['jobsPanel','peoplePanel','adminPanel','employmentSupport']) assert.match(html,new RegExp('id="'+id+'"[^>]*data-panel'));
+ assert.match(html,/20261219-workspace2/);
+});
