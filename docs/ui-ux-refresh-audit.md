@@ -102,3 +102,29 @@ This is a source change on a feature branch. It is not yet merged or deployed. A
 - Resume files remain quarantined; downloads and release remain disabled until isolated malware scanning is provisioned and verified.
 - No authentication, authorization, session, consent or application workflow control is intentionally relaxed.
 - Admin MFA, approved recovery delivery, backup/restore drills, operational monitoring, privacy/legal approval and independent penetration testing remain separate release blockers.
+
+
+## Workspace-wide UI completion pass — 19 December 2026
+
+The recruitment-first visual system has now been extended beyond the landing and job-discovery surface to the complete single-page workspace.
+
+### Pages and surfaces styled
+- Authentication: member sign-in, membership request and activation/reset-token forms.
+- Job workspace: opportunity discovery, filters, job cards, posting and edit controls.
+- Candidate/referral workspace: candidate profile, consent explanations, candidate directory, referral/application tracking and quarantined resume upload.
+- Career support: candidate/job matching, requirement preferences, opted-in candidate search and JD upload, mentoring, guidance requests, preparation resources, opportunity inbox and impact summary.
+- Administration: membership approvals, bulk onboarding, activation, member access, role management, directory, resume quarantine, impact reporting and opportunity safety reports.
+- Shared surfaces: responsive navigation, form controls, action buttons, tables, empty/loading result containers, terms dialog, notices and footer.
+
+### Design and interaction treatment
+- Added consistent card and section hierarchy for career-support tools and administrative workflows.
+- Improved form grouping, labels, checkbox alignment, file-input treatment, button hierarchy, keyboard focus, table overflow and compact-screen navigation.
+- Added small-screen refinements for 480px and below, while preserving reduced-motion support.
+- Updated asset cache versions to avoid mixing the prior stylesheet with the revised markup.
+- Added UI contract coverage for workspace surfaces, navigation targets and responsive treatments.
+
+### Functional and security boundary
+This pass changes presentation and semantic page hierarchy only. It does not alter API routes, authentication/authorization, candidate privacy and explicit contact-sharing consent, matching logic, referral/application transitions, or resume quarantine. Resume downloads and administrator release remain disabled until the isolated malware scanner is provisioned and verified.
+
+### Verification boundary
+Automated CI is required before merge. Real browser/device visual review, keyboard/screen-reader validation and role-based staging UAT remain separate checks; source-level styling and contract tests do not establish those results.
